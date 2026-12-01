@@ -109,6 +109,13 @@ resource "local_file" "certificates_searxng" {
   })
 }
 
+resource "local_file" "certificates_github_release_monitor" {
+  filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/github-release-monitor-homelab-local.yaml"
+  content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/github-release-monitor-homelab-local.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 resource "local_file" "certificates_chat" {
   filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/chat-homelab-local.yaml"
   content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/chat-homelab-local.yaml.tftpl", {
@@ -269,6 +276,13 @@ resource "local_file" "http_route_bytestash" {
 resource "local_file" "http_route_searxng" {
   filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/searxng.yaml"
   content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/searxng.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
+resource "local_file" "http_route_github_release_monitor" {
+  filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/github-release-monitor.yaml"
+  content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/github-release-monitor.yaml.tftpl", {
     kubernetes_domain = var.kubernetes_domain
   })
 }

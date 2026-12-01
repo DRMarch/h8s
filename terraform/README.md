@@ -210,5 +210,7 @@ Each consumer lands in Vault at `kubernetes-homelab/higress/api-keys/<consumer>`
 | `kubernetes-homelab/endurain/secret-key` | `secret_key` | Endurain session signing |
 | `kubernetes-homelab/renovate/github` | `token` | Renovate GitHub fine-grained PAT |
 | `kubernetes-homelab/model-watch/webhook-url` | `url` | model-watch Discord webhook (model add/remove alerts) |
+| `kubernetes-homelab/github-release-monitor/config` | `better-auth-secret`, `auth-setup-token`, `github-token` | github-release-monitor auth + GitHub API access |
+| `kubernetes-homelab/github-release-monitor/discord-webhook` | `url` | github-release-monitor Discord webhook (release alerts), converted to `discord://` by ESO |
 | `kubernetes-homelab/higress/opencode-go` | `api-token-1..N` | Higress OpenCode Go provider tokens |
 | `kubernetes-homelab/higress/openrouter` | `api-key` | Higress OpenRouter provider key |

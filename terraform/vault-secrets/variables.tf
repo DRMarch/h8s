@@ -58,6 +58,20 @@ variable "model_watch_webhook_url" {
   sensitive   = true
 }
 
+variable "github_release_monitor_github_token" {
+  description = "GitHub PAT with no scopes (public repo access) for github-release-monitor. Written to kubernetes-homelab/github-release-monitor/config (field: github-token) and consumed via ESO. Raises the GitHub API rate limit from 60 to 5000 requests/hour."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "github_release_monitor_discord_webhook_url" {
+  description = "Discord webhook URL for the release-notifications channel (github-release-monitor alerts). Written to kubernetes-homelab/github-release-monitor/discord-webhook (field: url) and consumed via ESO, which converts it to Apprise's discord:// scheme."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "opencode_go_api_keys" {
   description = "Ordered list of OpenCode Go API keys. Written to kubernetes-homelab/higress/opencode-go as api-token-1..N for Higress token failover. Each key should belong to an independent usage quota. Keep this list length in sync with opencode_go_api_token_count in terraform/templates. Leave empty to skip Vault provisioning."
   type        = list(string)

@@ -168,6 +168,18 @@ spec:
           - name: searxng-homelab-local-tls
             namespace: searxng
     - protocol: HTTPS
+      name: home-lan-github-release-monitor
+      hostname: releases.${kubernetes_domain}
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: github-release-monitor-homelab-local-tls
+            namespace: github-release-monitor
+    - protocol: HTTPS
       name: home-lan-mlflow
       hostname: mlflow.${kubernetes_domain}
       port: 443
@@ -215,6 +227,18 @@ spec:
         certificateRefs:
           - name: memory-service-homelab-local-tls
             namespace: memory-service
+    - protocol: HTTPS
+      name: home-lan-grimmory
+      hostname: read.${kubernetes_domain}
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: grimmory-homelab-local-tls
+            namespace: grimmory
     - protocol: HTTP
       name: http-redirect
       port: 80

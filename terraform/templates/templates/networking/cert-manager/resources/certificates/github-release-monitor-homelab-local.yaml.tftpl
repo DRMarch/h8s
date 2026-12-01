@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: github-release-monitor-homelab-local
+  namespace: github-release-monitor
+spec:
+  secretName: github-release-monitor-homelab-local-tls
+  issuerRef:
+    name: vault-issuer
+    kind: ClusterIssuer
+  commonName: releases.${kubernetes_domain}
+  dnsNames:
+    - releases.${kubernetes_domain}

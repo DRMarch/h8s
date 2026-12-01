@@ -1,0 +1,147 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-release-monitor
+  namespace: github-release-monitor
+spec:
+  replicas: 1
+  # Recreate: the app writes state (SQLite) to a ReadWriteOnce PVC, so the
+  # old pod must release the volume before the new one mounts it.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: github-release-monitor
+  template:
+    metadata:
+      labels:
+        app: github-release-monitor
+    spec:
+      securityContext:
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: github-release-monitor
+          image: ghcr.io/iamspido/github-release-monitor:v2.6.1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 1001
+            runAsGroup: 1001
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+          env:
+            # Authelia in front (Gateway ExternalAuth filter); disable the
+            # app's own auth gates and signups.
+            - name: AUTHENTICATION_METHOD
+              value: "External"
+            - name: BETTER_AUTH_URL
+              value: "https://releases.drmarchent.com"
+            - name: AUTH_ENABLE_SIGNUP
+              value: "false"
+            - name: AUTH_ENABLE_PASSKEY
+              value: "false"
+            # TLS is terminated at the LAN gateway; this keeps cookies/headers
+            # in secure mode and trusts the proxy's X-Forwarded-* headers.
+            - name: HTTPS
+              value: "true"
+            - name: AUTH_TRUST_PROXY_HEADERS
+              value: "true"
+            - name: AUTH_TRUSTED_PROXY_HOPS
+              value: "1"
+            - name: TZ
+              value: "Europe/London"
+            - name: LOG_LEVEL
+              value: "info"
+            # Apprise sidecar, reachable only inside the pod.
+            - name: APPRISE_URL
+              value: "http://127.0.0.1:8000/notify"
+            - name: BETTER_AUTH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: github-release-monitor-secrets
+                  key: BETTER_AUTH_SECRET
+            - name: AUTH_SETUP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-release-monitor-secrets
+                  key: AUTH_SETUP_TOKEN
+            - name: GITHUB_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: github-release-monitor-secrets
+                  key: GITHUB_ACCESS_TOKEN
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          # GRM redirects / -> /en (locale routing) and kubelet follows the
+          # redirect into a full SSR render, so probes need generous timeouts.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+              httpHeaders:
+                - name: X-Forwarded-Proto
+                  value: https
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+              httpHeaders:
+                - name: X-Forwarded-Proto
+                  value: https
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+        # Apprise API: GRM posts to 127.0.0.1:8000/notify, Apprise fans out to
+        # Discord. Runs as UID 1001 to take the image's "Non-Super User
+        # Startup" branch, which skips the root-only useradd/PUID setup and
+        # needs no capabilities. Never exposed outside the pod.
+        - name: apprise
+          image: caronc/apprise:2.2.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsUser: 1001
+            runAsGroup: 1001
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: TZ
+              value: "Europe/London"
+            # Default is cpu_count()*2+1 gevent workers (9 on the N100s),
+            # which OOMs a small sidecar. One worker is plenty for a
+            # homelab notifier.
+            - name: APPRISE_WORKER_COUNT
+              value: "1"
+            # Apprise discord:// URL, converted from the raw webhook URL by the
+            # ExternalSecret template.
+            - name: APPRISE_STATELESS_URLS
+              valueFrom:
+                secretKeyRef:
+                  name: github-release-monitor-secrets
+                  key: APPRISE_STATELESS_URLS
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 100m
+              memory: 384Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: github-release-monitor-data

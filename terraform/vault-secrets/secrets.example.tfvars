@@ -53,6 +53,16 @@ discord_webhook_url = "https://discord.com/api/webhooks/XXXXXXXXXX/YYYYYYYYYYYYY
 # Discord webhook URL for model-watch (model add/remove notifications)
 model_watch_webhook_url = "https://discord.com/api/webhooks/XXXXXXXXXX/YYYYYYYYYYYYYYYYYYYY"
 
+# GitHub PAT with no scopes (public repo access) for github-release-monitor.
+# Written to kubernetes-homelab/github-release-monitor/config (field: github-token);
+# never commit the real value.
+github_release_monitor_github_token = "github_pat_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+
+# Discord webhook URL for the release-notifications channel (github-release-monitor
+# release alerts). Written to kubernetes-homelab/github-release-monitor/discord-webhook
+# (field: url); never commit the real value.
+github_release_monitor_discord_webhook_url = "https://discord.com/api/webhooks/XXXXXXXXXX/YYYYYYYYYYYYYYYYYYYY"
+
 # OpenCode Go keys for the Higress provider failover.
 # Each entry must belong to a separate OpenCode Go usage quota. The list is
 # written to kubernetes-homelab/higress/opencode-go as api-token-1..N and

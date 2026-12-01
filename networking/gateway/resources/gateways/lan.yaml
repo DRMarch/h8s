@@ -168,6 +168,18 @@ spec:
           - name: searxng-homelab-local-tls
             namespace: searxng
     - protocol: HTTPS
+      name: home-lan-github-release-monitor
+      hostname: releases.drmarchent.com
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: github-release-monitor-homelab-local-tls
+            namespace: github-release-monitor
+    - protocol: HTTPS
       name: home-lan-mlflow
       hostname: mlflow.drmarchent.com
       port: 443

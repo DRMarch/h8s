@@ -129,6 +129,16 @@ resource "random_password" "authelia_openwebui_oidc_plaintext" {
   special = false
 }
 
+resource "random_password" "grm_better_auth_secret" {
+  length  = 64
+  special = false
+}
+
+resource "random_password" "grm_auth_setup_token" {
+  length  = 32
+  special = false
+}
+
 resource "random_password" "openwebui_secret_key" {
   length  = 64
   special = false
@@ -976,6 +986,50 @@ resource "null_resource" "vault_model_watch_webhook" {
         export VAULT_TOKEN='$VAULT_TOKEN'
         vault kv put ${var.vault_kv_mount}/model-watch/webhook-url \
           url='${var.model_watch_webhook_url}'
+      "
+    EOT
+  }
+}
+
+# ---- Vault Push: GitHub Release Monitor config ----
+
+resource "null_resource" "vault_github_release_monitor_config" {
+  triggers = {
+    better_auth_secret = random_password.grm_better_auth_secret.result
+    auth_setup_token   = random_password.grm_auth_setup_token.result
+    github_token       = var.github_release_monitor_github_token
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      set -e
+      VAULT_TOKEN=$(${local.vault_token_cmd})
+      kubectl exec ${var.vault_pod} -n ${var.vault_namespace} -- /bin/sh -c "
+        export VAULT_TOKEN='$VAULT_TOKEN'
+        vault kv put ${var.vault_kv_mount}/github-release-monitor/config \
+          better-auth-secret='${random_password.grm_better_auth_secret.result}' \
+          auth-setup-token='${random_password.grm_auth_setup_token.result}' \
+          github-token='${var.github_release_monitor_github_token}'
+      "
+    EOT
+  }
+}
+
+# ---- Vault Push: GitHub Release Monitor Discord Webhook ----
+
+resource "null_resource" "vault_github_release_monitor_discord_webhook" {
+  triggers = {
+    url = var.github_release_monitor_discord_webhook_url
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      set -e
+      VAULT_TOKEN=$(${local.vault_token_cmd})
+      kubectl exec ${var.vault_pod} -n ${var.vault_namespace} -- /bin/sh -c "
+        export VAULT_TOKEN='$VAULT_TOKEN'
+        vault kv put ${var.vault_kv_mount}/github-release-monitor/discord-webhook \
+          url='${var.github_release_monitor_discord_webhook_url}'
       "
     EOT
   }
