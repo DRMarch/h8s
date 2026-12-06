@@ -109,7 +109,7 @@ spec:
         # Startup" branch, which skips the root-only useradd/PUID setup and
         # needs no capabilities. Never exposed outside the pod.
         - name: apprise
-          image: caronc/apprise:2.2.0
+          image: caronc/apprise:2.4.0
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1001
