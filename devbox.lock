@@ -98,41 +98,41 @@
         }
       }
     },
-    "terraform@1.17.2": {
-      "last_modified": "2026-11-15T01:20:14Z",
-      "resolved": "github:NixOS/nixpkgs/1c872b8c508bbbfebc1b0b74777ff391ce0a574c#terraform",
+    "terraform@1.17.3": {
+      "last_modified": "2026-12-03T14:10:04Z",
+      "resolved": "github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18#terraform",
       "source": "devbox-search",
-      "version": "1.17.2",
+      "version": "1.17.3",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/6633fif4rz29mqjwpfnx9p5wvyw44j8s-terraform-1.17.2",
+              "path": "/nix/store/vpkjcffqpl79pbljmcf43snz27q01wva-terraform-1.17.3",
               "default": true
             }
           ],
-          "store_path": "/nix/store/6633fif4rz29mqjwpfnx9p5wvyw44j8s-terraform-1.17.2"
+          "store_path": "/nix/store/vpkjcffqpl79pbljmcf43snz27q01wva-terraform-1.17.3"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/m08byds3klprh2vhwwrdr0kycyrhp11x-terraform-1.17.2",
+              "path": "/nix/store/bak4l0czrk4hchbg3wr2n9bvljd5gzhi-terraform-1.17.3",
               "default": true
             }
           ],
-          "store_path": "/nix/store/m08byds3klprh2vhwwrdr0kycyrhp11x-terraform-1.17.2"
+          "store_path": "/nix/store/bak4l0czrk4hchbg3wr2n9bvljd5gzhi-terraform-1.17.3"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/7lkhwgha8mmww8pl65wgy4fr24n1gqad-terraform-1.17.2",
+              "path": "/nix/store/p85plf5iy0y9dr64217075d60kd15fv4-terraform-1.17.3",
               "default": true
             }
           ],
-          "store_path": "/nix/store/7lkhwgha8mmww8pl65wgy4fr24n1gqad-terraform-1.17.2"
+          "store_path": "/nix/store/p85plf5iy0y9dr64217075d60kd15fv4-terraform-1.17.3"
         }
       }
     }
