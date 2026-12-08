@@ -7,8 +7,8 @@ metadata:
     app.kubernetes.io/name: ai-statistics
     app.kubernetes.io/component: observability
 spec:
-  url: oci://higress-registry.us-west-1.cr.aliyuncs.com/plugins/ai-statistics@sha256:6501d3a8e35c4724eb5fe5c9044e7588aedd29c9dd9ca6ae5e28fbd47df50725
-  sha256: 6501d3a8e35c4724eb5fe5c9044e7588aedd29c9dd9ca6ae5e28fbd47df50725
+  url: oci://higress-registry.us-west-1.cr.aliyuncs.com/plugins/ai-statistics@sha256:9f50d8faf20bf036a5a3d380e4f34420cb636d0cb03e20399d74f21c5b0e6545
+  sha256: 9f50d8faf20bf036a5a3d380e4f34420cb636d0cb03e20399d74f21c5b0e6545
   imagePullPolicy: IfNotPresent
   failStrategy: FAIL_OPEN
   priority: 200
