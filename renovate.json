@@ -48,11 +48,27 @@
             "description": "Track tag-pinned Higress wasm plugin images (OCI)",
             "managerFilePatterns": [
                 "/^networking/higress/resources/mcp/.*\\.ya?ml$/",
-                "/^terraform/higress-api-keys/templates/key-auth\\.yaml\\.tftpl$/"
+                "/^networking/higress/resources/wasmplugins/.*\\.ya?ml$/",
+                "/^terraform/higress-api-keys/templates/key-auth\\.yaml\\.tftpl$/",
+                "/^terraform/templates/templates/networking/higress/resources/wasmplugins/.*\\.ya?ml\\.tftpl$/"
             ],
             "matchStrings": [
-                "oci://(?<registryUrl>[^/]+)/(?<depName>plugins/[^:@\\s]+):(?<currentValue>[^@\\s]+)"
+                "url: oci://(?<registryUrl>[^/\\s]+)/(?<depName>plugins/[^:@\\s]+):(?<currentValue>[^@\\s]+)[ \\t]*(?:\\r?\\n|$)"
             ],
+            "datasourceTemplate": "docker",
+            "registryUrlTemplate": "https://{{registryUrl}}"
+        },
+        {
+            "customType": "regex",
+            "description": "Track digest-pinned Higress wasm plugin images (OCI), keeping spec.sha256 in sync",
+            "managerFilePatterns": [
+                "/^networking/higress/resources/wasmplugins/.*\\.ya?ml$/",
+                "/^terraform/templates/templates/networking/higress/resources/wasmplugins/.*\\.ya?ml\\.tftpl$/"
+            ],
+            "matchStrings": [
+                "url: oci://(?<registryUrl>[^/\\s]+)/(?<depName>plugins/[^:@\\s]+)(?::(?<currentValue>[^@\\s]+))?@(?<currentDigest>sha256:[a-f0-9]+)[ \\t]*\\r?\\n[ \\t]*sha256: [a-f0-9]+"
+            ],
+            "autoReplaceStringTemplate": "url: oci://{{{registryUrl}}}/{{{depName}}}{{#if newValue}}:{{{newValue}}}{{else}}{{#if currentValue}}:{{{currentValue}}}{{/if}}{{/if}}@{{{newDigest}}}\n  sha256: {{{newDigest}}}",
             "datasourceTemplate": "docker",
             "registryUrlTemplate": "https://{{registryUrl}}"
         },
@@ -165,6 +181,20 @@
             "matchPackageNames": [
                 "ghcr.io/rajsinghtech/garage-operator",
                 "garage-operator"
+            ],
+            "separateMajorMinor": false
+        },
+        {
+            "description": "Group Higress gateway chart and wasm plugin updates into one PR",
+            "groupName": "higress",
+            "matchDatasources": [
+                "docker",
+                "helm"
+            ],
+            "matchPackageNames": [
+                "higress-core",
+                "higress-console",
+                "/^plugins\\//"
             ],
             "separateMajorMinor": false
         }
