@@ -4,8 +4,8 @@ metadata:
   name: ai-proxy-opencode-go
   namespace: higress-system
 spec:
-  url: oci://higress-registry.us-west-1.cr.aliyuncs.com/plugins/ai-proxy@sha256:69c17eae7b8331f37f05a651a0a1aa731fe7aff2ce30452ff4bbba7c7271818d
-  sha256: 69c17eae7b8331f37f05a651a0a1aa731fe7aff2ce30452ff4bbba7c7271818d
+  url: oci://higress-registry.us-west-1.cr.aliyuncs.com/plugins/ai-proxy@sha256:0c8585c419ce957db3960a55149215a42f008130f56f870bc91f71cbd2e63498
+  sha256: 0c8585c419ce957db3960a55149215a42f008130f56f870bc91f71cbd2e63498
   imagePullPolicy: IfNotPresent
   failStrategy: FAIL_OPEN
   priority: 100
