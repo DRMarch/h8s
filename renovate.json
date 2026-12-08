@@ -68,7 +68,7 @@
             "matchStrings": [
                 "url: oci://(?<registryUrl>[^/\\s]+)/(?<depName>plugins/[^:@\\s]+)(?::(?<currentValue>[^@\\s]+))?@(?<currentDigest>sha256:[a-f0-9]+)[ \\t]*\\r?\\n[ \\t]*sha256: [a-f0-9]+"
             ],
-            "autoReplaceStringTemplate": "url: oci://{{{registryUrl}}}/{{{depName}}}{{#if newValue}}:{{{newValue}}}{{else}}{{#if currentValue}}:{{{currentValue}}}{{/if}}{{/if}}@{{{newDigest}}}\n  sha256: {{{newDigest}}}",
+            "autoReplaceStringTemplate": "url: oci://higress-registry.us-west-1.cr.aliyuncs.com/{{{depName}}}{{#if newValue}}:{{{newValue}}}{{else}}{{#if currentValue}}:{{{currentValue}}}{{/if}}{{/if}}@{{{newDigest}}}\n  sha256: {{{replace \"sha256:\" \"\" newDigest}}}",
             "datasourceTemplate": "docker",
             "registryUrlTemplate": "https://{{registryUrl}}"
         },
