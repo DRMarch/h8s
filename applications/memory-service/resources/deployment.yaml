@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: memory-service
-          image: doobidoo/mcp-memory-service:13.2.2-slim
+          image: doobidoo/mcp-memory-service:13.3.0-slim
           ports:
             - name: http
               containerPort: 8000
