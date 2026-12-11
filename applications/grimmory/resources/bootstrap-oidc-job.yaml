@@ -20,7 +20,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bootstrap-oidc
-          image: curlimages/curl:8.23.0
+          image: curlimages/curl:8.24.0
           securityContext:
             runAsNonRoot: true
             runAsUser: 100

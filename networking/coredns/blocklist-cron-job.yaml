@@ -25,7 +25,7 @@ spec:
             runAsNonRoot: true
           containers:
             - name: updater
-              image: curlimages/curl:8.23.0
+              image: curlimages/curl:8.24.0
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
