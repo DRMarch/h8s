@@ -32,10 +32,19 @@ variable "kubernetes_domain" {
 }
 
 
-variable "s3_bucket_names" {
-  description = "Names of S3 buckets to template out for garage resources"
-  type        = list(string)
-  default     = ["default"]
+variable "s3_buckets" {
+  description = "Garage S3 buckets to template out, keyed by bucket name. max_size sets the GarageBucket quota. When import_key is true the GarageKey imports its key material from the garage-<name>-creds secret, and the ExternalSecret that populates it from Vault (garage/<name>-garage-credentials) is rendered alongside."
+  type = map(object({
+    max_size   = optional(string, "10Gi")
+    import_key = optional(bool, false)
+  }))
+  default = {
+    default = {}
+    mlflow = {
+      max_size   = "1Gi"
+      import_key = true
+    }
+  }
 }
 
 variable "opencode_go_api_token_count" {

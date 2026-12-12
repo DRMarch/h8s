@@ -60,7 +60,7 @@ Edit [`templates/variables.tf`](./templates/variables.tf):
 | `coredns_ip` | `192.168.1.11` | LAN fixed IP for CoreDNS |
 | `gateway_lan_ip` | `192.168.1.12` | LAN IP for ingress traffic |
 | `kubernetes_domain` | `drmarchent.com` | Domain for ingress |
-| `s3_bucket_names` | `["default"]` | Garage S3 bucket names |
+| `s3_buckets` | `{ default = {}, mlflow = { max_size = "1Gi", import_key = true } }` | Garage S3 buckets (quota size, optional key import from Vault) |
 | `opencode_go_api_token_count` | `1` | Number of OpenCode Go `api-token-N` entries to render into the Higress ExternalSecret + ai-proxy WasmPlugins (must match `length(opencode_go_api_keys)` in `vault-secrets/`) |
 
 ## Secrets workspace (`vault-secrets/`)

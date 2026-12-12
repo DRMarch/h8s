@@ -2,7 +2,7 @@
 
 A guide to building a highly available, three-node home Kubernetes cluster using kubeadm and kube-vip, running on Ubuntu Server 26.04. This setup focuses on simplicity, reliability, and security.
 
-_Last updated: 2026-11-01
+_Last updated: 2026-12-12
 
 ## Table of Contents
 
@@ -12,11 +12,12 @@ _Last updated: 2026-11-01
 - [Cluster Installation](#cluster-installation)
   - [1. Prepare Nodes](#1-prepare-nodes)
   - [2. Setup kube-vip](#2-setup-kube-vip)
-  - [3. Initialize Control Plane](#3-initialize-control-plane)
+  - [3. Setup Control Plane](#3-setup-control-plane)
   - [4. Configure kubeconfig](#4-configure-kubeconfig)
-  - [5. Install CNI (Cilium)](#5-install-cni-cilium)
-  - [6. Untaint Control Plane Nodes](#6-untaint-control-plane-nodes)
-  - [7. Additional Setup (Longhorn deps)](#7-additional-setup-longhorn-deps)
+  - [5. Setup kube/config](#5-setup-kubeconfig)
+  - [6. Install CNI (Cilium)](#6-install-cni-cilium)
+  - [7. Untaint Control Plane Nodes](#7-untaint-control-plane-nodes)
+  - [8. Additional setup](#8-additional-setup)
 - [Next Steps](#next-steps)
   - [ArgoCD](#argocd)
   - [Vault Setup](#vault-setup)
@@ -125,7 +126,7 @@ sudo sed -i 's#path: /etc/kubernetes/admin.conf#path: /etc/kubernetes/super-admi
 
 On **other control plane nodes**, copy and adapt `/etc/kubernetes/manifests/kube-vip.yaml` as needed.
 
-### 3. Initialise Control Plane
+### 3. Setup Control Plane
 
 On the first node:
 
@@ -165,7 +166,11 @@ sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-### 5. Install CNI (Cilium)
+### 5. Setup kube/config
+
+Next you will need to copy the contents of `$HOME/.kube/config` from the node where you `kubeadm init` and then copy this over to your local machine in the same path. This will allow you to access the cluster remotely with `kubectl`.
+
+### 6. Install CNI (Cilium)
 
 Cilium is the CNI for the cluster. It must be installed manually during initial setup
 since ArgoCD cannot run without a working CNI. After ArgoCD is deployed, the `cilium-helm`
@@ -192,7 +197,7 @@ kubectl apply -k networking/cilium/resources
 Future Cilium version bumps are done by changing `targetRevision` in
 `ci-cd/argo-cd/applications/bootstrap/cilium-helm.yaml`.
 
-### 6. Untaint Control Plane Nodes
+### 7. Untaint Control Plane Nodes
 
 Allow scheduling pods on control plane nodes:
 ```bash
@@ -202,7 +207,7 @@ kubectl taint nodes <node-name> node-role.kubernetes.io/control-plane:NoSchedule
 Replace `<node-name>` with your actual node name.
 
 
-### 7. Additional Setup (Longhorn deps)
+### 8. Additional setup
 Below we install any packages that are required by Longhorn.
 ```bash
 # For longhorn we must have

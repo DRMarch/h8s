@@ -130,6 +130,20 @@ resource "local_file" "certificates_memory_service" {
   })
 }
 
+resource "local_file" "certificates_mlflow" {
+  filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/mlflow-homelab-local.yaml"
+  content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/mlflow-homelab-local.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
+resource "local_file" "certificates_grimmory" {
+  filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/grimmory-homelab-local.yaml"
+  content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/grimmory-homelab-local.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 ############
 ## Cilium ##
 ############
@@ -294,6 +308,20 @@ resource "local_file" "http_route_memory_service" {
   })
 }
 
+resource "local_file" "http_route_mlflow" {
+  filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/mlflow.yaml"
+  content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/mlflow.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
+resource "local_file" "http_route_grimmory" {
+  filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/grimmory.yaml"
+  content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/grimmory.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 resource "local_file" "http_route_llm" {
   filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/llm.yaml"
   content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/llm.yaml.tftpl", {
@@ -321,31 +349,42 @@ resource "local_file" "http_route_http_to_https_redirect" {
 resource "local_file" "garage_kustomization" {
   filename = "${path.module}/${local.project_root}/storage/garage/resources/kustomization.yaml"
   content = templatefile("${path.module}/templates/storage/garage/kustomization.yaml.tftpl", {
-    bucket_names = var.s3_bucket_names
+    bucket_names = keys(var.s3_buckets)
   })
 }
 
 ## Buckets
 resource "local_file" "garage_bucket_kustomization" {
-  for_each = toset(var.s3_bucket_names)
-  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.value}/kustomization.yaml"
+  for_each = var.s3_buckets
+  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.key}/kustomization.yaml"
   content = templatefile("${path.module}/templates/storage/garage/bucket/kustomization.yaml.tftpl", {
+    import_key = each.value.import_key
   })
 }
 
 resource "local_file" "garage_bucket_bucket" {
-  for_each = toset(var.s3_bucket_names)
-  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.value}/bucket.yaml"
+  for_each = var.s3_buckets
+  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.key}/bucket.yaml"
   content = templatefile("${path.module}/templates/storage/garage/bucket/bucket.yaml.tftpl", {
-    bucket_name = each.value
+    bucket_name = each.key
+    max_size    = each.value.max_size
   })
 }
 
 resource "local_file" "garage_bucket_key" {
-  for_each = toset(var.s3_bucket_names)
-  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.value}/key.yaml"
+  for_each = var.s3_buckets
+  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.key}/key.yaml"
   content = templatefile("${path.module}/templates/storage/garage/bucket/key.yaml.tftpl", {
-    bucket_name = each.value
+    bucket_name = each.key
+    import_key  = each.value.import_key
+  })
+}
+
+resource "local_file" "garage_bucket_creds_externalsecret" {
+  for_each = { for name, cfg in var.s3_buckets : name => cfg if cfg.import_key }
+  filename = "${path.module}/${local.project_root}/storage/garage/resources/buckets/${each.key}/garage-creds-externalsecret.yaml"
+  content = templatefile("${path.module}/templates/storage/garage/bucket/garage-creds-externalsecret.yaml.tftpl", {
+    bucket_name = each.key
   })
 }
 
@@ -397,6 +436,26 @@ resource "local_file" "authelia_argocd_client_secret_externalsecret" {
 resource "local_file" "authelia_openwebui_client_secret_externalsecret" {
   filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/openwebui-client-secret-externalsecret.yaml"
   content  = templatefile("${path.module}/templates/security/authelia/openwebui-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_bytestash_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/bytestash-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/bytestash-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_endurain_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/endurain-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/endurain-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_mlflow_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/mlflow-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/mlflow-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_grimmory_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/grimmory-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/grimmory-client-secret-externalsecret.yaml.tftpl", {})
 }
 
 resource "local_file" "argocd_dex_oidc_secret_externalsecret" {

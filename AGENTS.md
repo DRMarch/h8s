@@ -95,8 +95,3 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - `kubectl -n kube-system rollout restart deployment/cilium-operator` — Cilium gateway issues
 - `kubectl exec -ti vault-0 -n vault -- vault operator unseal` — Vault rescheduled
 - PVC inspection: see [DEBUGGING.md](./DEBUGGING.md)
-
-## Further reading
-
-- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — request / secret / GitOps flows.
-- [docs/ADDING-AN-APP.md](./docs/ADDING-AN-APP.md) — recipe for onboarding a new workload.

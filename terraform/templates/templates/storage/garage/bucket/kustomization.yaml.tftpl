@@ -3,3 +3,6 @@ kind: Kustomization
 resources:
   - ./bucket.yaml
   - ./key.yaml
+%{ if import_key ~}
+  - ./garage-creds-externalsecret.yaml
+%{ endif ~}

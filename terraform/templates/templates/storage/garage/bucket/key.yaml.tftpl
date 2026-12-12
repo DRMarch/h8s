@@ -5,6 +5,11 @@ metadata:
 spec:
   clusterRef:
     name: garage-default-cluster
+%{ if import_key ~}
+  importKey:
+    secretRef:
+      name: garage-${bucket_name}-creds
+%{ endif ~}
   bucketPermissions:
     - bucketRef:
         name: ${bucket_name}
