@@ -2,7 +2,7 @@
 image:
   repository: ghcr.io/grimmory-tools/grimmory
   pullPolicy: IfNotPresent
-  tag: v3.5.1
+  tag: v3.6.0
 
 service:
   type: ClusterIP
