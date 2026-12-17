@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: github-release-monitor
-          image: ghcr.io/iamspido/github-release-monitor:v2.6.1
+          image: ghcr.io/iamspido/github-release-monitor:v2.6.2
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1001
