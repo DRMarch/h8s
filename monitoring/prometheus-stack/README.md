@@ -23,6 +23,6 @@ Deployed via ArgoCD. See `ci-cd/argo-cd/applications/bootstrap/prometheus-stack-
 
 Ordering dependencies:
 
-1. `terraform/vault-secrets`: Discord webhook URL in Vault.
-2. `terraform/templates`: ExternalSecret manifest.
+1. `terraform/02-vault-secrets`: Discord webhook URL in Vault.
+2. `terraform/01-templates`: ExternalSecret manifest.
 3. `monitoring/grafana`: depends on the Prometheus service existing.

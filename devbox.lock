@@ -1,6 +1,44 @@
 {
   "lockfile_version": "1",
   "packages": {
+    "age@1.4.0": {
+      "last_modified": "2026-12-10T05:00:50Z",
+      "resolved": "github:NixOS/nixpkgs/aa994752b26810444f71141fd14eb427c0748824#age",
+      "source": "devbox-search",
+      "version": "1.4.0",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/6ywg71w1i5jbx4az5p9xmacvakgfa77f-age-1.4.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/6ywg71w1i5jbx4az5p9xmacvakgfa77f-age-1.4.0"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/2vg2qyghfrpqznyy86q68ajy4c2slc05-age-1.4.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/2vg2qyghfrpqznyy86q68ajy4c2slc05-age-1.4.0"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/a5jxic1jgj1igawi298izmzp9sxvpwdr-age-1.4.0",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/a5jxic1jgj1igawi298izmzp9sxvpwdr-age-1.4.0"
+        }
+      }
+    },
     "github:NixOS/nixpkgs/nixpkgs-unstable": {
       "last_modified": "2026-10-16T02:15:57Z",
       "resolved": "github:NixOS/nixpkgs/f20cd90e28fe0403873f473b29e42662cd86e8c4?lastModified=1792116957&narHash=sha256-EjZqHKObBfIOeHZnMRVV87HB3pPq%2FWBkmRJWyFxmZu8%3D"
@@ -98,41 +136,41 @@
         }
       }
     },
-    "terraform@1.17.3": {
-      "last_modified": "2026-12-03T14:10:04Z",
-      "resolved": "github:NixOS/nixpkgs/9166c1c574e359658c018c4a8a852ded7e553a18#terraform",
+    "opentofu@1.13.11": {
+      "last_modified": "2026-12-17T07:46:21Z",
+      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#opentofu",
       "source": "devbox-search",
-      "version": "1.17.3",
+      "version": "1.13.11",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/vpkjcffqpl79pbljmcf43snz27q01wva-terraform-1.17.3",
+              "path": "/nix/store/rsxhbfvxi233326npc7g2j9phff90acn-opentofu-1.13.11",
               "default": true
             }
           ],
-          "store_path": "/nix/store/vpkjcffqpl79pbljmcf43snz27q01wva-terraform-1.17.3"
+          "store_path": "/nix/store/rsxhbfvxi233326npc7g2j9phff90acn-opentofu-1.13.11"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/bak4l0czrk4hchbg3wr2n9bvljd5gzhi-terraform-1.17.3",
+              "path": "/nix/store/dsg0fcplarw8z788iaqmpdn3rj74vp2r-opentofu-1.13.11",
               "default": true
             }
           ],
-          "store_path": "/nix/store/bak4l0czrk4hchbg3wr2n9bvljd5gzhi-terraform-1.17.3"
+          "store_path": "/nix/store/dsg0fcplarw8z788iaqmpdn3rj74vp2r-opentofu-1.13.11"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/p85plf5iy0y9dr64217075d60kd15fv4-terraform-1.17.3",
+              "path": "/nix/store/hqncxx123b5vnn30sp64pvf4iaykk9g9-opentofu-1.13.11",
               "default": true
             }
           ],
-          "store_path": "/nix/store/p85plf5iy0y9dr64217075d60kd15fv4-terraform-1.17.3"
+          "store_path": "/nix/store/hqncxx123b5vnn30sp64pvf4iaykk9g9-opentofu-1.13.11"
         }
       }
     }

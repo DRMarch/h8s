@@ -8,3 +8,10 @@
 
 # Bring-your-own secrets file for Terraform vault-secrets
 **/secrets.auto.tfvars
+
+# age-encrypted shared secrets + temporary plaintext editing copy
+# (remove the first line if you later decide to commit the encrypted file)
+terraform/secrets.env.age
+terraform/secrets.env
+
+docs/

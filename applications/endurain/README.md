@@ -20,7 +20,7 @@ OIDC client definition.
 | Component | Path | Role |
 |---|---|---|
 | Authelia OIDC client | `security/authelia/helm/values.yaml` (`identity_providers.oidc.clients[].client_id: 'endurain'`) | Issues ID tokens to Endurain |
-| Vault secret (pbkdf2 hash + plaintext) | `authelia/endurain-oidc` in Vault, written by `terraform/vault-secrets/main.tf` | Source of truth for the client secret |
+| Vault secret (pbkdf2 hash + plaintext) | `authelia/endurain-oidc` in Vault, written by `terraform/02-vault-secrets/main.tf` | Source of truth for the client secret |
 | ESO pulls hash into K8s | `security/authelia/helm/resources/endurain-client-secret-externalsecret.yaml` | Mounted into Authelia pod as a file |
 | Endurain-side IdP row | Created in `endurain` Postgres DB via the Endurain UI | Endurain's view of the same client |
 
@@ -35,8 +35,8 @@ both sides).
 kubectl rollout status deploy/authelia -n authelia
 
 # 2. Retrieve the plaintext client secret (you'll paste it into the UI)
-cd terraform/vault-secrets
-terraform output -raw endurain_oidc_client_secret
+cd terraform/02-vault-secrets
+../tf output -raw endurain_oidc_client_secret
 # Copy the output to your clipboard
 
 # 3. Register the IdP in Endurain via the UI

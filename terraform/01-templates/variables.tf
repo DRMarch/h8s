@@ -48,7 +48,7 @@ variable "s3_buckets" {
 }
 
 variable "opencode_go_api_token_count" {
-  description = "Number of api-token entries to render into the Higress OpenCode Go ExternalSecret and the ai-proxy-opencode-{go,zen} WasmPlugins. Must equal length(var.opencode_go_api_keys) in terraform/vault-secrets."
+  description = "Number of api-token entries to render into the Higress OpenCode Go ExternalSecret and the ai-proxy-opencode-{go,zen} WasmPlugins. Must equal length(var.opencode_go_api_keys) in terraform/02-vault-secrets."
   type        = number
   default     = 1
 

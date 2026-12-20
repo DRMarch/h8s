@@ -4,11 +4,14 @@
     "kubectl": {
       "version": "1.37.4"
     },
-    "terraform": {
-      "version": "1.17.3"
+    "opentofu": {
+      "version": "1.13.11"
     },
     "helm": {
       "version": "0.9.0"
+    },
+    "age": {
+      "version": "1.4.0"
     }
   }
 }

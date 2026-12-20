@@ -10,7 +10,7 @@ Runs daily at **19:00 UTC** (`0 19 * * *`). PRs target the same repository; `par
 
 - The GitHub fine-grained PAT lives in Vault at `kubernetes-homelab/renovate/github` (key `token`).
 - It is materialised into the `renovate-operator` namespace by ESO via `resources/github-token-secret.yaml`.
-- PAT generation and rotation are handled by `terraform/vault-secrets` — see [terraform/README.md](../../terraform/README.md) and [security/vault/README.md](../../security/vault/README.md#renovate).
+- PAT generation and rotation are handled by `terraform/02-vault-secrets` — see [terraform/README.md](../../terraform/README.md) and [security/vault/README.md](../../security/vault/README.md#renovate).
 
 The PAT **must** have `Contents: Write` and `Pull requests: Write` on `DRMarch/h8s`, or Renovate will fail with `403` when pushing.
 

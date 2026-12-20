@@ -73,7 +73,7 @@ variable "github_release_monitor_discord_webhook_url" {
 }
 
 variable "opencode_go_api_keys" {
-  description = "Ordered list of OpenCode Go API keys. Written to kubernetes-homelab/higress/opencode-go as api-token-1..N for Higress token failover. Each key should belong to an independent usage quota. Keep this list length in sync with opencode_go_api_token_count in terraform/templates. Leave empty to skip Vault provisioning."
+  description = "Ordered list of OpenCode Go API keys. Written to kubernetes-homelab/higress/opencode-go as api-token-1..N for Higress token failover. Each key should belong to an independent usage quota. Keep this list length in sync with opencode_go_api_token_count in terraform/01-templates. Leave empty to skip Vault provisioning."
   type        = list(string)
   default     = []
   sensitive   = true

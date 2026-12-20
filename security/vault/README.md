@@ -148,7 +148,7 @@ vault kv put kubernetes-homelab/argo-events/github-app private-key="$ARGO_EVENTS
 
 ##### Renovate
 
-The Renovate GitHub PAT is managed by Terraform (`terraform/vault-secrets/`).
+The Renovate GitHub PAT is managed by OpenTofu (`terraform/02-vault-secrets/`).
 
 **1. Create a GitHub fine-grained PAT** (https://github.com/settings/personal-access-tokens → "Generate new token" → "Fine-grained token"):
 
@@ -165,23 +165,27 @@ The Renovate GitHub PAT is managed by Terraform (`terraform/vault-secrets/`).
 > `remote: Permission to DRMarch/h8s.git denied to DRMarch. ... 403`
 > The PAT MUST have Contents: Write and Pull requests: Write.
 
-**2. Set up `secrets.auto.tfvars`**:
+**2. Add the PAT and Vault token to the age-encrypted secrets file**:
 
 ```bash
-cp terraform/vault-secrets/secrets.example.tfvars terraform/vault-secrets/secrets.auto.tfvars
-$EDITOR terraform/vault-secrets/secrets.auto.tfvars
+# Edit the plaintext working copy, then re-encrypt it
+age --decrypt terraform/secrets.env.age > terraform/secrets.env
+chmod 600 terraform/secrets.env
+$EDITOR terraform/secrets.env           # fill in TF_VAR_vault_token and TF_VAR_github_pat_token
+age --passphrase --output terraform/secrets.env.age.new terraform/secrets.env
+mv terraform/secrets.env.age.new terraform/secrets.env.age
+rm terraform/secrets.env
 ```
 
-Fill in `vault_token` and `github_pat_token` (the value from step 1).
-
-**3. Run Terraform**:
+**3. Run OpenTofu**:
 
 ```bash
-cd terraform/vault-secrets
-terraform apply
+cd terraform/02-vault-secrets
+../tf init
+../tf apply
 ```
 
-The Terraform pushes the PAT to `kubernetes-homelab/renovate/github` (key `token`).
+OpenTofu pushes the PAT to `kubernetes-homelab/renovate/github` (key `token`).
 The renovate-operator picks it up via the ExternalSecret at
 `ci-cd/renovate/resources/github-token-secret.yaml`.
 

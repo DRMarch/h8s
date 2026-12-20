@@ -40,6 +40,6 @@ Deployed via ArgoCD. See `ci-cd/argo-cd/applications/bootstrap/searxng.yaml`.
 
 Ordering dependencies:
 
-1. `terraform/vault-secrets`: secret key in Vault.
-2. `terraform/templates`: HTTPRoute and certificate.
+1. `terraform/02-vault-secrets`: secret key in Vault.
+2. `terraform/01-templates`: HTTPRoute and certificate.
 3. ArgoCD syncs the application; ESO materialises the secret.

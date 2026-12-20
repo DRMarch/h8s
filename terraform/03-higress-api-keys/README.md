@@ -6,13 +6,13 @@ Generates the API keys used by the Higress [`key-auth`](https://higress.ai/en/do
 ## Quick start
 
 ```bash
-cd terraform/higress-api-keys
-cp secrets.example.tfvars secrets.auto.tfvars
-$EDITOR secrets.auto.tfvars
-
-terraform init
-terraform apply
+cd terraform/03-higress-api-keys
+../tf init
+../tf apply
 ```
+
+Secrets (including `TF_VAR_vault_token`) come from the shared
+`terraform/secrets.env.age` via the `../tf` wrapper.
 
 ## Getting an API key
 
@@ -20,7 +20,7 @@ To get and API key for a consumer run:
 
 ```bash
 CONSUMER="<CONSUMER_NAME>"
-terraform output -json api_keys | jq -r --arg name "$CONSUMER" '.[$name]'
+../tf output -json api_keys | jq -r --arg name "$CONSUMER" '.[$name]'
 ```
 
 ## Adding/Removing consumer api_keys
@@ -34,7 +34,7 @@ WasmPlugin — a key issued for one scope does **not** work on the other:
 | `higress_internal_api_consumers` | `higress-internal.higress-system.svc.cluster.local` | In-cluster apps (e.g. `open-webui`, `model-watch`) |
 
 1. Add/Remove a name in the appropriate list in [`variables.tf`](./variables.tf).
-2. Run `terraform apply` — a new key is generated, pushed to Vault, and the ExternalSecret + key-auth WasmPlugin are re-rendered with the consumer.
+2. Run `../tf apply` — a new key is generated, pushed to Vault, and the ExternalSecret + key-auth WasmPlugin are re-rendered with the consumer.
 3. Commit and push (ArgoCD syncs the generated manifests).
 
 ## Constraints

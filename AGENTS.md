@@ -9,9 +9,9 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - **CNI / Ingress**: Cilium + Gateway API + HTTPRoute
 - **GitOps**: ArgoCD (App-of-Apps), Helm + Kustomize
 - **Secrets**: HashiCorp Vault → External Secrets Operator → Kubernetes Secrets
-- **IaC / Templating**: Terraform 1.15.8 (three workspaces: `templates`, `vault-secrets`, `higress-api-keys`) — see [terraform/README.md](./terraform/README.md)
+- **IaC / Templating**: OpenTofu 1.13.11 (`terraform/{01-templates,02-vault-secrets,03-higress-api-keys}/`) — see [terraform/README.md](./terraform/README.md)
 - **Dependencies**: Renovate (ArgoCD, Helm, Kubernetes, Dockerfile, Devbox managers)
-- **Tooling**: Devbox (kubectl, terraform, helm, awscli2)
+- **Tooling**: Devbox (kubectl, opentofu, helm, age, awscli2)
 
 ## Project Structure
 
@@ -23,7 +23,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - `storage/{longhorn,cloudnative-pg,garage,harbor,dragonfly}/` — Persistence
 - `monitoring/{prometheus-stack,grafana}/` — Observability
 - `applications/{bytestash,endurain,excalidraw,hello-world,mlflow,model-watch,open-webui,searxng}/` — Workloads
-- `terraform/{templates,vault-secrets,higress-api-keys}/` — Templating + secret generation
+- `terraform/{01-templates,02-vault-secrets,03-higress-api-keys}/` — Templating + secret generation
 
 ## Code Conventions
 
@@ -64,7 +64,8 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 ## Security & Secrets
 
 - Vault paths follow `kubernetes-homelab/<component>/<secret>` (see [terraform/README.md](./terraform/README.md)).
-- `terraform/vault-secrets/secrets.auto.tfvars` is gitignored — never commit it.
+- Age-encrypted inputs live in `terraform/secrets.env.age` (gitignored; back it up with the passphrase). Keep `secrets.example.env` placeholder-only; the `tf` wrapper rejects plaintext tfvars.
+- Agents cannot decrypt the age file; humans run `../tf plan/apply` or `tofu plan/apply`. `tofu fmt` and `tofu validate` (dummy passphrase) are fine.
 - Rotate secrets in Vault, then restart consumers; do not edit generated K8s Secrets directly.
 - Cluster CA lives in Vault; clients must trust `cluster-root-ca.pem` (see [SETUP.md](./SETUP.md)).
 
@@ -73,14 +74,13 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 ### Allowed without prompting
 
 - Read any file in the repo
-- Run file-scoped validation (`kustomize build`, `terraform validate`, `helm template`)
-- Run `terraform plan` (read-only)
+- Run validation (`kustomize build`, `tofu fmt`, `tofu validate`, `helm template`)
 - Edit non-secret YAML in `applications/`, `networking/`, `monitoring/`, `storage/`
 - Update `README.md` files
 
 ### Require approval first
 
-- `terraform apply` in any workspace
+- `../tf apply` / `tofu apply` (human-run)
 - `kubectl apply` against the cluster
 - Installing or upgrading Helm charts manually
 - Rotating Vault secrets or unsealing Vault

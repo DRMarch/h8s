@@ -42,7 +42,7 @@ Deployed via ArgoCD (wave `5`, after all infrastructure). See `ci-cd/argo-cd/app
 | `storage/garage/resources/buckets/mlflow/` | Garage S3 bucket |
 | `security/authelia/helm/resources/mlflow-client-secret-externalsecret.yaml` | ESO: Authelia OIDC client hash |
 | `security/authelia/helm/values.yaml` | Authelia OIDC client definition |
-| `terraform/vault-secrets/main.tf` | Vault secrets (OIDC client secret + session key) |
+| `terraform/02-vault-secrets/main.tf` | Vault secrets (OIDC client secret + session key) |
 | `networking/cert-manager/.../mlflow-homelab-local.yaml` | TLS certificate |
 | `networking/gateway/.../lan.yaml` | Gateway listener (LAN-only) |
 | `networking/gateway/.../http-routes/mlflow.yaml` | HTTPRoute |

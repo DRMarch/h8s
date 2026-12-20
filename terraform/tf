@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# terraform/tf — OpenTofu wrapper for the shared age-encrypted secrets file
+# (terraform/secrets.env.age).
+#
+# Usage, from any workspace directory:
+#   ../tf init
+#   ../tf plan
+#   ../tf apply
+# Or from terraform/:
+#   ./tf -chdir=vault-secrets apply
+#
+# `age --decrypt` prompts for the passphrase on the terminal and plaintext
+# never touches the disk. Only lines whose names start with TF_VAR_ are exported
+# to OpenTofu; bootstrap/recovery entries (LUKS key, Vault unseal keys) stay out
+# of the OpenTofu process environment.
+# See secrets.example.env for the file layout and setup instructions.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+secrets="$here/secrets.env.age"
+example="$here/secrets.example.env"
+
+for tool in age tofu; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "tf: '$tool' not found — run inside 'devbox shell' first" >&2
+    exit 1
+  fi
+done
+
+if [[ ! -f "$secrets" ]]; then
+  cat >&2 <<EOF
+tf: missing $secrets
+
+  One-time setup (escrow the passphrase BEFORE relying on it):
+    1. Generate a dedicated passphrase and store it in your password manager
+       plus an offline backup:
+         openssl rand -hex 32
+    2. Copy the template, fill in the values (placeholders must be replaced):
+         cp $example $here/secrets.env
+         chmod 600 $here/secrets.env
+         \$EDITOR $here/secrets.env
+    3. Encrypt it with age, then remove the plaintext copy:
+         age --passphrase --output $secrets $here/secrets.env
+         rm $here/secrets.env
+    4. Verify a round-trip before first use:
+         age --decrypt $secrets >/dev/null
+
+  The encrypted file is gitignored for now — keep a backup in your password
+  manager or offline storage. See $example for the file layout.
+EOF
+  exit 1
+fi
+
+# Refuse to run if the .age path contains plaintext (guards a bad copy/rename).
+if ! head -c 64 "$secrets" 2>/dev/null | grep -Eq 'age-encryption.org/v1|BEGIN AGE ENCRYPTED FILE'; then
+  echo "tf: refusing to run — $secrets is NOT an age-encrypted file." >&2
+  exit 1
+fi
+
+# OpenTofu auto-loads these files with HIGHER precedence than TF_VAR_* env
+# vars, which would silently bypass the age-encrypted values.
+workdir="$PWD"
+for arg in "$@"; do
+  case "$arg" in
+    -chdir=*) workdir="${arg#-chdir=}" ;;
+  esac
+done
+shopt -s nullglob
+legacy=()
+for candidate in \
+  "$workdir"/terraform.tfvars \
+  "$workdir"/terraform.tfvars.json \
+  "$workdir"/*.auto.tfvars \
+  "$workdir"/*.auto.tfvars.json; do
+  [[ -e "$candidate" ]] && legacy+=("$candidate")
+done
+if (( ${#legacy[@]} > 0 )); then
+  echo "tf: refusing to run — legacy plaintext variables found in $workdir:" >&2
+  printf '  %s\n' "${legacy[@]}" >&2
+  echo "  These override TF_VAR_* values. Move their contents into the" >&2
+  echo "  age-encrypted secrets file ($example), then remove the legacy file(s)." >&2
+  exit 1
+fi
+
+# Decrypt in memory (age prompts for the passphrase on the terminal).
+if ! decrypted="$(age --decrypt "$secrets")"; then
+  echo "tf: failed to decrypt $secrets (wrong passphrase or corrupted file)" >&2
+  exit 1
+fi
+
+# Export only Terraform input variables; bootstrap/recovery keys are ignored.
+while IFS= read -r line; do
+  line="${line%$'\r'}"
+  [[ -z "$line" || "$line" == \#* ]] && continue
+  [[ "$line" == *=* ]] || continue
+  key="${line%%=*}"
+  val="${line#*=}"
+  [[ "$key" =~ ^TF_VAR_[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+  export "$key=$val"
+done <<< "$decrypted"
+unset decrypted
+
+if [[ -z "${TF_VAR_state_encryption_passphrase:-}" ]]; then
+  echo "tf: TF_VAR_state_encryption_passphrase is missing from $secrets (see $example)" >&2
+  exit 1
+fi
+
+exec tofu "$@"

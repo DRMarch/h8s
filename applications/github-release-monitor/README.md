@@ -36,7 +36,7 @@ github-release-monitor ──http──▶ apprise (sidecar) ──▶ Discord #
 
 The GitHub PAT needs **no scopes** (public repo access) — it raises the API
 rate limit from 60 to 5000 requests/hour. Values are pushed by the
-`terraform/vault-secrets` workspace (see `terraform/README.md`).
+`terraform/02-vault-secrets` workspace (see `terraform/README.md`).
 
 ## Notes
 

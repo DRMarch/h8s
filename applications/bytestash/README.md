@@ -6,7 +6,7 @@ Served at `https://bytestash.drmarchent.com` via Cilium Gateway (LAN + Cloudflar
 ## Deployment
 
 Deployed via ArgoCD using the [official Helm chart](https://jordan-dalby.github.io/ByteStash/).
-Vault secrets are provisioned by `terraform/vault-secrets/`; ExternalSecrets pull them into K8s.
+Vault secrets are provisioned by `terraform/02-vault-secrets/`; ExternalSecrets pull them into K8s.
 
 ## OIDC / Authelia SSO
 

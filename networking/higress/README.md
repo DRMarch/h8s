@@ -28,7 +28,7 @@ Fields:
   api-token-1 .. api-token-N   (one per configured key)
 ```
 
-The credentials are configured through the Terraform variable `opencode_go_api_keys` (an ordered list) in the ignored `terraform/vault-secrets/secrets.auto.tfvars` file. The list length must match `opencode_go_api_token_count` in `terraform/templates`, which drives how many `api-token-N` references are rendered. All values must be supplied before the Higress resources synchronize.
+The credentials are configured through the `opencode_go_api_keys` variable (an ordered list) in the age-encrypted `terraform/secrets.env.age` file (`TF_VAR_opencode_go_api_keys`). The list length must match `opencode_go_api_token_count` in `terraform/01-templates`, which drives how many `api-token-N` references are rendered. All values must be supplied before the Higress resources synchronize.
 
 Higress rotates between the credentials and pulls one out of rotation on auth failures, `429`s or configured upstream failures.
 
@@ -43,7 +43,7 @@ Fields:
   api-key
 ```
 
-Configured through the Terraform variable `openrouter_api_key` in the ignored `terraform/vault-secrets/secrets.auto.tfvars` file. Set it before the Higress resources synchronize.
+Configured through the `openrouter_api_key` variable in the age-encrypted `terraform/secrets.env.age` file (`TF_VAR_openrouter_api_key`). Set it before the Higress resources synchronize.
 
 OpenRouter models are exposed with the `or/` prefix and filtered by the model-aggregator to only list models whose id ends in `:free` (e.g. `or/meta-llama/llama-3.3-70b-instruct:free`). The filter only affects the `/v1/models` listing — a client that already knows a paid `or/<model>` id can still route to it.
 
@@ -67,7 +67,7 @@ Provider-level session affinity is not in Higress yet, but it's on the way: [384
 
 ## Deployment
 
-Run the `terraform/vault-secrets` workspace after setting the provider credentials. Argo CD then deploys the `higress-helm` and `higress-resources` Applications in order. The resources include the Higress gateway, OpenCode Go and OpenRouter provider bridges, LAN route, ExternalSecrets and AI Proxy WasmPlugins.
+Run the `terraform/02-vault-secrets` workspace (`../tf apply`) after setting the provider credentials. Argo CD then deploys the `higress-helm` and `higress-resources` Applications in order. The resources include the Higress gateway, OpenCode Go and OpenRouter provider bridges, LAN route, ExternalSecrets and AI Proxy WasmPlugins.
 
 
 ## API

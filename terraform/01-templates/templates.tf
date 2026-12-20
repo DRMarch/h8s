@@ -477,7 +477,7 @@ resource "local_file" "grafana_oidc_client_secret_externalsecret" {
 #############
 # OpenCode Go provider credentials. The number of api-token entries is driven
 # by var.opencode_go_api_token_count and must match the length of
-# var.opencode_go_api_keys in terraform/vault-secrets.
+# var.opencode_go_api_keys in terraform/02-vault-secrets.
 
 resource "local_file" "higress_opencode_go_externalsecret" {
   filename = "${path.module}/${local.project_root}/networking/higress/resources/opencode-go-externalsecret.yaml"

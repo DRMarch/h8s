@@ -277,7 +277,7 @@ configMap:
   #     AUTHELIA_STORAGE_POSTGRES_PASSWORD_FILE=...password, so Authelia
   #     reads the same value.
   # The password is provisioned by ESO from Vault (see
-  # terraform/templates/security/authelia/cnpg-credentials-externalsecret.yaml.tftpl).
+  # terraform/01-templates/security/authelia/cnpg-credentials-externalsecret.yaml.tftpl).
   storage:
     # Required to keep `false` even though unused — the chart still emits
     # both blocks into the rendered ConfigMap and Authelia refuses to

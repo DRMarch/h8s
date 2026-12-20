@@ -49,8 +49,8 @@
             "managerFilePatterns": [
                 "/^networking/higress/resources/mcp/.*\\.ya?ml$/",
                 "/^networking/higress/resources/wasmplugins/.*\\.ya?ml$/",
-                "/^terraform/higress-api-keys/templates/key-auth\\.yaml\\.tftpl$/",
-                "/^terraform/templates/templates/networking/higress/resources/wasmplugins/.*\\.ya?ml\\.tftpl$/"
+                "/^terraform/03-higress-api-keys/templates/key-auth\\.yaml\\.tftpl$/",
+                "/^terraform/01-templates/templates/networking/higress/resources/wasmplugins/.*\\.ya?ml\\.tftpl$/"
             ],
             "matchStrings": [
                 "url: oci://(?<registryUrl>[^/\\s]+)/(?<depName>plugins/[^:@\\s]+):(?<currentValue>[^@\\s]+)[ \\t]*(?:\\r?\\n|$)"
@@ -63,7 +63,7 @@
             "description": "Track digest-pinned Higress wasm plugin images (OCI), keeping spec.sha256 in sync",
             "managerFilePatterns": [
                 "/^networking/higress/resources/wasmplugins/.*\\.ya?ml$/",
-                "/^terraform/templates/templates/networking/higress/resources/wasmplugins/.*\\.ya?ml\\.tftpl$/"
+                "/^terraform/01-templates/templates/networking/higress/resources/wasmplugins/.*\\.ya?ml\\.tftpl$/"
             ],
             "matchStrings": [
                 "url: oci://(?<registryUrl>[^/\\s]+)/(?<depName>plugins/[^:@\\s]+)(?::(?<currentValue>[^@\\s]+))?@(?<currentDigest>sha256:[a-f0-9]+)[ \\t]*\\r?\\n[ \\t]*sha256: [a-f0-9]+"

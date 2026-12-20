@@ -18,7 +18,7 @@
 Deployed via ArgoCD (wave 5, after infrastructure). See `ci-cd/argo-cd/applications/bootstrap/open-webui.yaml`.
 
 Ordering dependencies:
-1. `terraform/higress-api-keys` — generates the `open-webui` API key (Vault) and re-renders key-auth
-2. `terraform/vault-secrets` — OIDC client secret + `WEBUI_SECRET_KEY`
-3. `terraform/templates` — gateway listener, HTTPRoute, certificate, Authelia ESO
+1. `terraform/03-higress-api-keys` — generates the `open-webui` API key (Vault) and re-renders key-auth
+2. `terraform/02-vault-secrets` — OIDC client secret + `WEBUI_SECRET_KEY`
+3. `terraform/01-templates` — gateway listener, HTTPRoute, certificate, Authelia ESO
 4. CNPG cluster `cnpg-openwebui` (syncs before the app so Postgres exists)
