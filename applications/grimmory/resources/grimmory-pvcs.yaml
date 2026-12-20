@@ -6,10 +6,13 @@ metadata:
   namespace: grimmory
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/encrypted-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn
+  storageClassName: longhorn-encrypted
   resources:
     requests:
       storage: 10Gi
@@ -21,10 +24,13 @@ metadata:
   namespace: grimmory
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/encrypted-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn
+  storageClassName: longhorn-encrypted
   resources:
     requests:
       storage: 1Gi
@@ -36,10 +42,13 @@ metadata:
   namespace: grimmory
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/encrypted-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn
+  storageClassName: longhorn-encrypted
   resources:
     requests:
       storage: 1Gi

@@ -95,8 +95,11 @@ mariadb:
   service:
     port: 3306
   persistence:
-    storageClass: longhorn
+    storageClass: longhorn-encrypted
     size: 512Mi
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/encrypted-backup: enabled
   # Chart default is non-root (uid 999) with noPE; drop caps and pin seccomp too.
   containerSecurityContext:
     capabilities:
