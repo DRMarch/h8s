@@ -16,7 +16,7 @@ strategy:
 
 persistence:
   enabled: true
-  storageClassName: longhorn
+  storageClassName: longhorn-encrypted
   size: 5Gi
 
 image:
