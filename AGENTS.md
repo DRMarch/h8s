@@ -10,8 +10,8 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - **GitOps**: ArgoCD (App-of-Apps), Helm + Kustomize
 - **Secrets**: HashiCorp Vault → External Secrets Operator → Kubernetes Secrets
 - **IaC / Templating**: OpenTofu 1.13.11 (`terraform/{01-templates,02-vault-secrets,03-higress-api-keys}/`) — see [terraform/README.md](./terraform/README.md)
-- **Dependencies**: Renovate (ArgoCD, Helm, Kubernetes, Dockerfile, Devbox managers)
-- **Tooling**: Devbox (kubectl, opentofu, helm, age, awscli2)
+- **Dependencies**: Renovate (ArgoCD, Helm, Kubernetes, Kustomize, Dockerfile, Devbox, Terraform managers)
+- **Tooling**: Devbox (kubectl, opentofu, helm, age)
 
 ## Project Structure
 
@@ -19,10 +19,10 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - `ci-cd/argo-events/` — GitHub webhook listener
 - `ci-cd/renovate/` — Dependency automation
 - `networking/{cilium,cert-manager,gateway,coredns,cloudflared,higress}/` — CNI, TLS, ingress, DNS, tunnel, LLM gateway
-- `security/{authelia,vault,external-secrets,trivy-operator}/` — SSO, secrets, secret sync, security scanning
+- `security/{authelia,vault,external-secrets,secret-generator,trivy-operator}/` — SSO, secrets, secret sync, secret generation, security scanning
 - `storage/{longhorn,cloudnative-pg,garage,harbor,dragonfly}/` — Persistence
 - `monitoring/{prometheus-stack,grafana}/` — Observability
-- `applications/{bytestash,endurain,excalidraw,hello-world,mlflow,model-watch,open-webui,searxng}/` — Workloads
+- `applications/{bytestash,endurain,excalidraw,github-release-monitor,grimmory,hello-world,memory-service,mlflow,model-watch,open-webui,searxng}/` — Workloads
 - `terraform/{01-templates,02-vault-secrets,03-higress-api-keys}/` — Templating + secret generation
 
 ## Code Conventions
@@ -38,7 +38,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 
 - **Never** put plaintext secrets, tokens, or private keys in manifests.
 - Vault is the source of truth; ESO `ExternalSecret` objects pull into K8s.
-- Terraform-generated files live next to their consumers (e.g. `security/authelia/helm/resources/`).
+- OpenTofu-generated files live next to their consumers (e.g. `security/authelia/helm/resources/`).
 
 ### Naming
 
@@ -59,7 +59,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 
 - Hardcoded `repoURL`, missing finalizer, missing sync options, or no `CreateNamespace=true`.
 - Plaintext `Secret`, `ConfigMap`, or manifest values containing tokens, passwords, or private keys.
-- Editing Terraform-generated files by hand instead of updating the `.tftpl` template.
+- Editing OpenTofu-generated files by hand instead of updating the `.tftpl` template.
 
 ## Security & Secrets
 
