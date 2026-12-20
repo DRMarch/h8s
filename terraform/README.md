@@ -1,9 +1,10 @@
 # OpenTofu
 
-Three independent OpenTofu workspaces:
+Four independent OpenTofu workspaces:
 
 | Workspace | Directory | Purpose |
 |---|---|---|
+| Longhorn crypto | `00-longhorn-crypto/` | Creates the `longhorn-crypto` LUKS Secret in `longhorn-system` (manual bootstrap) |
 | Templates | `01-templates/` | Renders Kubernetes manifests from `.tftpl` files |
 | Vault secrets | `02-vault-secrets/` | Generates secrets and pushes them to Vault (bootstrap) |
 | Higress API keys | `03-higress-api-keys/` | Generates Higress `key-auth` keys, pushes to Vault, renders manifests |
@@ -17,7 +18,7 @@ cd terraform/<workspace>
 ../tf apply
 ```
 
-The wrapper decrypts `terraform/secrets.env.age` in memory, exports only `TF_VAR_*` entries, and runs OpenTofu. It rejects legacy plaintext `*.auto.tfvars` files; each workspace's `encryption.tf` enforces state/plan encryption.
+The wrapper decrypts `terraform/secrets.env.age` in memory, exports only `TF_VAR_*` entries, and runs OpenTofu. For the `00-longhorn-crypto` workspace only, it also maps `BOOTSTRAP_LONGHORN_LUKS_KEY` to `TF_VAR_longhorn_luks_key`. It rejects legacy plaintext `*.auto.tfvars` files; each workspace's `encryption.tf` enforces state/plan encryption.
 
 Templates only render Vault path references. Secret generation only writes to Vault. ESO pulls the resulting values into Kubernetes.
 
@@ -26,7 +27,7 @@ Templates only render Vault path references. Secret generation only writes to Va
 All inputs and bootstrap recovery values live in `terraform/secrets.env.age` (template: [`secrets.example.env`](./secrets.example.env)):
 
 - `TF_VAR_*`: state encryption passphrase, Vault token, GitHub PATs, webhooks, OpenCode/OpenRouter keys.
-- Non-`TF_VAR_*`: Longhorn LUKS key and Vault unseal keys. The wrapper does not export these to OpenTofu.
+- Non-`TF_VAR_*`: Longhorn LUKS key and Vault unseal keys. The wrapper does not export these generally; `BOOTSTRAP_LONGHORN_LUKS_KEY` is mapped only when running the `00-longhorn-crypto` workspace.
 
 Setup:
 
@@ -58,6 +59,18 @@ OpenTofu has no native age support, so the small `tf` wrapper remains the decryp
 ## State and plan encryption
 
 Each workspace has an `encryption.tf` using OpenTofu AES-GCM state/plan encryption with PBKDF2 and `TF_VAR_state_encryption_passphrase` (`enforced = true`). Losing the passphrase makes the state unreadable; escrow it separately from the age passphrase. Do not rename the key provider or method once state is encrypted.
+
+## Longhorn crypto workspace
+
+Creates/updates the `longhorn-crypto` Secret in `longhorn-system` from `BOOTSTRAP_LONGHORN_LUKS_KEY` (escrowed separately; not stored in Vault).
+
+```bash
+cd terraform/00-longhorn-crypto
+../tf init
+../tf apply
+```
+
+Re-run with `../tf apply -replace=null_resource.longhorn_crypto` if the Secret is deleted manually.
 
 ## Templates workspace
 

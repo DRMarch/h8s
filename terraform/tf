@@ -10,9 +10,8 @@
 #   ./tf -chdir=02-vault-secrets apply
 #
 # `age --decrypt` prompts for the passphrase on the terminal and plaintext
-# never touches the disk. Only lines whose names start with TF_VAR_ are exported
-# to OpenTofu; bootstrap/recovery entries (LUKS key, Vault unseal keys) stay out
-# of the OpenTofu process environment.
+# never touches the disk. Only TF_VAR_* entries are exported, except
+# BOOTSTRAP_LONGHORN_LUKS_KEY for the 00-longhorn-crypto workspace.
 # See secrets.example.env for the file layout and setup instructions.
 set -euo pipefail
 
@@ -88,17 +87,35 @@ if ! decrypted="$(age --decrypt "$secrets")"; then
   exit 1
 fi
 
-# Export only OpenTofu input variables; bootstrap/recovery keys are ignored.
+workspace="$(basename "${workdir%/}")"
+bootstrap_longhorn_luks_key=""
+
 while IFS= read -r line; do
   line="${line%$'\r'}"
   [[ -z "$line" || "$line" == \#* ]] && continue
   [[ "$line" == *=* ]] || continue
   key="${line%%=*}"
   val="${line#*=}"
-  [[ "$key" =~ ^TF_VAR_[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
-  export "$key=$val"
+  if [[ "$key" =~ ^TF_VAR_[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+    export "$key=$val"
+  elif [[ "$key" == "BOOTSTRAP_LONGHORN_LUKS_KEY" ]]; then
+    bootstrap_longhorn_luks_key="$val"
+  fi
 done <<< "$decrypted"
 unset decrypted
+
+if [[ "$workspace" == "00-longhorn-crypto" ]]; then
+  if [[ -z "${TF_VAR_longhorn_luks_key:-}" && -n "$bootstrap_longhorn_luks_key" ]]; then
+    export TF_VAR_longhorn_luks_key="$bootstrap_longhorn_luks_key"
+  fi
+  unset bootstrap_longhorn_luks_key
+  if [[ -z "${TF_VAR_longhorn_luks_key:-}" ]]; then
+    echo "tf: TF_VAR_longhorn_luks_key / BOOTSTRAP_LONGHORN_LUKS_KEY is missing from $secrets (see $example)" >&2
+    exit 1
+  fi
+else
+  unset bootstrap_longhorn_luks_key
+fi
 
 if [[ -z "${TF_VAR_state_encryption_passphrase:-}" ]]; then
   echo "tf: TF_VAR_state_encryption_passphrase is missing from $secrets (see $example)" >&2

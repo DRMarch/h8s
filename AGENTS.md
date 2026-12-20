@@ -9,7 +9,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - **CNI / Ingress**: Cilium + Gateway API + HTTPRoute
 - **GitOps**: ArgoCD (App-of-Apps), Helm + Kustomize
 - **Secrets**: HashiCorp Vault → External Secrets Operator → Kubernetes Secrets
-- **IaC / Templating**: OpenTofu 1.13.11 (`terraform/{01-templates,02-vault-secrets,03-higress-api-keys}/`) — see [terraform/README.md](./terraform/README.md)
+- **IaC / Templating**: OpenTofu 1.13.11 (`terraform/{00-longhorn-crypto,01-templates,02-vault-secrets,03-higress-api-keys}/`) — see [terraform/README.md](./terraform/README.md)
 - **Dependencies**: Renovate (ArgoCD, Helm, Kubernetes, Kustomize, Dockerfile, Devbox, Terraform managers)
 - **Tooling**: Devbox (kubectl, opentofu, helm, age)
 
@@ -23,7 +23,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - `storage/{longhorn,cloudnative-pg,garage,harbor,dragonfly}/` — Persistence
 - `monitoring/{prometheus-stack,grafana}/` — Observability
 - `applications/{bytestash,endurain,excalidraw,github-release-monitor,grimmory,hello-world,memory-service,mlflow,model-watch,open-webui,searxng}/` — Workloads
-- `terraform/{01-templates,02-vault-secrets,03-higress-api-keys}/` — Templating + secret generation
+- `terraform/{00-longhorn-crypto,01-templates,02-vault-secrets,03-higress-api-keys}/` — Longhorn bootstrap secret, templating + secret generation
 
 ## Code Conventions
 
