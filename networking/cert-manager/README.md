@@ -1,4 +1,4 @@
-# Cert Manger
+# cert-manager
 
 ## Deployment Resources: manual
 ```bash

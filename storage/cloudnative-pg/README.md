@@ -1,26 +1,33 @@
 # CloudNative-PG
 
-[CloudNative-PG (CNPG)](https://cloudnative-pg.io/) is the operator for PostgreSQL clusters on the cluster. It manages HA Postgres with streaming replication, point-in-time recovery, and managed backups; it is used by Authelia, Open WebUI, and others.
+[CloudNative-PG (CNPG)](https://cloudnative-pg.io/) manages the cluster's
+PostgreSQL databases (Authelia, Open WebUI, MLflow, Endurain, Harbor, and a
+default cluster).
 
 ## How it fits in
 
-Each database consumer (Authelia, Open WebUI, MLflow, ...) gets its own `Cluster` CR in this directory. Secrets (superuser password, app role) are pulled from Vault via ESO and referenced as `bootstrap.initdb.secretRefs` or via `applicationDatabaseSecret` references.
+Each consumer gets a directory under `resources/clusters/<name>/` containing a
+`Cluster`, an application `Database`, a `PodMonitor`, and its credentials
+Secret. App-role passwords are generated in-cluster by `kubernetes-secret-generator`
+(annotated `Secret` manifests) except Authelia, whose credentials are managed
+by ESO from Vault (`kubernetes-homelab/cnpg/authelia-user-credentials`).
 
 ## Resources
 
-- `operator/values.yaml`: CNPG operator Helm chart values.
-- `resources/clusters/`: one `Cluster` manifest per database consumer.
+- `operator/values.yaml`: CNPG operator Helm values.
+- `resources/clusters/<name>/`: one `Cluster` manifest per consumer.
 
 ## Deployment
 
-Deployed via ArgoCD:
+- `cloudnative-pg-helm.yaml`: installs the operator.
+- `cloudnative-pg-resources.yaml`: applies all cluster manifests.
 
-- `cloudnative-pg-helm.yaml`: the operator.
-- `cloudnative-pg-resources.yaml`: the per-consumer `Cluster` CRs (with the matching HTTPRoute and ExternalSecret dependencies already synced).
+## Adding a Postgres database
 
-## Adding a new Postgres database
-
-1. Add a Vault path under `kubernetes-homelab/cnpg/<consumer>` with the role credentials (see [terraform/README.md](../../terraform/README.md)).
-2. Add an `ExternalSecret` that materialises them (the `secret-generator` app can do this: see `ci-cd/argo-cd/applications/bootstrap/secret-generator.yaml`).
-3. Add a new `Cluster` manifest in `resources/clusters/` referencing the secret.
-4. Add the cluster to the app-of-apps.
+1. Copy an existing directory under `resources/clusters/` (for example
+   `openwebui/`).
+2. Update the `Cluster`, `Database`, `PodMonitor`, and credential Secret names
+   and namespace; add the generated password annotation to the Secret.
+3. Add the directory to `resources/clusters/kustomization.yaml`.
+4. Point the workload at the `cnpg-<name>-rw.<namespace>.svc.cluster.local`
+   host and credential Secret.

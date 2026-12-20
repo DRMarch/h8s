@@ -37,7 +37,7 @@ Deployed via ArgoCD (wave `5`, after all infrastructure). See `ci-cd/argo-cd/app
 | `applications/mlflow/helm/values.yaml` | Helm values (DB, S3, OIDC) |
 | `applications/mlflow/resources/kustomization.yaml` | K8s resources bundle |
 | `applications/mlflow/resources/mlflow-oidc-externalsecret.yaml` | ESO: OIDC client secret + session key |
-| `applications/mlflow/resources/garage-key.yaml` | Garage S3 access key |
+| `applications/mlflow/resources/mlflow-garage-credentials-externalsecret.yaml` | ESO: Garage S3 access key |
 | `storage/cloudnative-pg/.../clusters/mlflow/` | CNPG cluster + database |
 | `storage/garage/resources/buckets/mlflow/` | Garage S3 bucket |
 | `security/authelia/helm/resources/mlflow-client-secret-externalsecret.yaml` | ESO: Authelia OIDC client hash |

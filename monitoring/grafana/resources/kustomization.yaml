@@ -3,8 +3,7 @@ kind: Kustomization
 namespace: monitoring
 resources:
   - ./datasources
-  # To Implement dashboard yet
-  - ./dashboards 
+  - ./dashboards
   - ./grafana.yaml
   - ./admin-credentials.yaml
   - ./oidc-client-secret-externalsecret.yaml

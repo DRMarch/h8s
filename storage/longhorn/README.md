@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-Each node must have the Longhorn dependencies installed. See [SETUP.md](../../SETUP.md#7-additional-setup-longhorn-deps) for the `open-iscsi`, `nfs-common`, `cryptsetup`, and `dmsetup` install steps, and the `multipathd` disable step.
+Each node must have the Longhorn dependencies installed. See [SETUP.md](../../SETUP.md#8-additional-setup) for the `open-iscsi`, `nfs-common`, `cryptsetup`, and `dmsetup` install steps, and the `multipathd` disable step.
 
 ## How it fits in
 

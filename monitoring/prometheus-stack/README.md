@@ -15,7 +15,7 @@
 - `resources/alertmanager-config.yaml`: `AlertmanagerConfig` for the Discord cluster webhook.
 - `resources/discord-webhook-externalsecret.yaml`: pulls the webhook URL from Vault.
 - `resources/cnpg-rules.yaml`: `PrometheusRule` for CloudNative-PG (replica lag, WAL size, etc.).
-- `resources/hisgress.yaml`: Higress gateway metrics scrape target.
+- `resources/higress.yaml`: Higress gateway metrics scrape target.
 
 ## Deployment
 

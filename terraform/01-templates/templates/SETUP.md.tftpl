@@ -20,7 +20,7 @@ A guide to building a highly available, three-node home Kubernetes cluster using
   - [ArgoCD](#argocd)
   - [Vault Setup](#vault-setup)
   - [Trusting Cluster Certificates](#trusting-cluster-certificates)
-  - [Terraform Secrets](#terraform-secrets)
+  - [OpenTofu Secrets](#opentofu-secrets)
   - [Harbor Setup](#harbor-setup)
 - [Maintenance](#maintenance)
   - [Monthly Image Cleanup](#monthly-image-cleanup)
@@ -222,7 +222,7 @@ After the cluster is up, the remaining setup is done in this order:
 1. [ArgoCD](#argocd) — bootstraps everything else via GitOps.
 2. [Vault Setup](#vault-setup) — secrets backend, root CA service.
 3. [Trusting Cluster Certificates](#trusting-cluster-certificates) — install the cluster root CA on your local machine.
-4. [Terraform Secrets](#terraform-secrets) — push generated secrets and API keys into Vault.
+4. [OpenTofu Secrets](#opentofu-secrets) — push generated secrets and API keys into Vault.
 5. [Harbor Setup](#harbor-setup) — only if you want the cluster to pull from a local Harbor registry.
 
 ### ArgoCD
@@ -263,9 +263,9 @@ Alternatively, import the `.pem` file manually via **Settings > Privacy & Securi
 
 After completing these steps, browsers will trust `https://*.drmarchent.com` without warnings.
 
-### Terraform Secrets
+### OpenTofu Secrets
 
-Next you will need to deploy the secrets for the cluster into vault by following the terraform [vault-secrets](./terraform/README.md)
+Next you will need to deploy the secrets for the cluster into Vault by following the OpenTofu [secrets workspace](./terraform/README.md)
 
 ### Harbor Setup
 
@@ -273,9 +273,7 @@ If you would like to have the cluster be able to pull containers from harbor you
 
 ```bash
 sudo mkdir -p /etc/systemd/resolved.conf.d/
-
-sudo mkdir -p /etc/systemd/resolved.conf.d/ && echo -e "[Resolve]\nDNS=192.168.1.11\nDomains=~drmarchent.com" | sudo tee /etc/systemd/resolved.conf.d/homelab.conf > /dev/null && sudo systemctl restart systemd-resolved
-
+echo -e "[Resolve]\nDNS=192.168.1.11\nDomains=~drmarchent.com" | sudo tee /etc/systemd/resolved.conf.d/homelab.conf > /dev/null
 sudo systemctl restart systemd-resolved
 ```
 

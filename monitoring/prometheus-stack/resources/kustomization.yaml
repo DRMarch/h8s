@@ -5,4 +5,4 @@ resources:
   - ./discord-webhook-externalsecret.yaml
   - ./alertmanager-config.yaml
   - ./cnpg-rules.yaml
-  - ./hisgress.yaml
+  - ./higress.yaml

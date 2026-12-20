@@ -1,11 +1,10 @@
 # DEBUGGING
 
-This page include some handy commands or debugging tips I have gathered
-
+Handy debugging commands and tips.
 
 ## Inspect PVC
 
-To be able to inspect a PVC runt he following:
+To inspect a PVC, run the following:
 ```bash
 export CLAIM_NAME="coredns-blocklist"
 export CLAIM_NAMESPACE="coredns-lan"
@@ -41,7 +40,7 @@ kubectl delete pod pvc-inspector -n $CLAIM_NAMESPACE
 
 ## Cilium Gateway
 
-Sometime Cilium will not provide the load balancer for the API Gateway then try running the following
+Sometimes Cilium does not provision the Gateway load balancer; try:
 
 ```bash
 kubectl -n kube-system rollout restart deployment/cilium-operator

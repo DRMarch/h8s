@@ -7,7 +7,7 @@
 | Component | Detail |
 |---|---|
 | **Workload** | Plain Deployment + Service (no Helm chart) |
-| **Auth** | None — open on the LAN behind Authelia (network-level) |
+| **Auth** | Authelia `ExternalAuth` on all paths except `/manifest.json` and `/robots.txt` |
 | **Storage** | `emptyDir` for settings; rate-limiter ConfigMap baked in |
 | **Metrics** | Prometheus `ServiceMonitor` enabled |
 | **Image** | `docker.io/searxng/searxng` (pinned, Renovate-managed) |

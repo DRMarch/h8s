@@ -4,8 +4,8 @@ Self-hosted virtual whiteboard (the React SPA from [excalidraw/excalidraw](https
 
 - **Image source:** `docker.io/excalidraw/excalidraw:latest`, pinned by multi-arch manifest digest. No pull-through cache; the kubelet pulls direct from Docker Hub.
 - **State:** local-first. Drawings are saved in the browser's IndexedDB (`idb-keyval`) by the SPA. There is no PVC, no DB, no server-side persistence.
-- **SSO:** none in the app itself. The HTTPRoute applies `type: ExternalAuth` -> Authelia, so the URL is gated by the existing `one_factor` rule for `*.drmarchent.com` (see `security/authelia/helm/values.yaml:243-247`).
-- **Prometheus:** the app exposes no metrics. Scrape with `kube-state-metrics` and ingress-nginx's built-in per-route metrics if you want to chart it.
+- **SSO:** none in the app itself. The HTTPRoute applies `type: ExternalAuth` to Authelia, so the URL is gated by the `*.drmarchent.com` rules in `security/authelia/helm/values.yaml`.
+- **Prometheus:** the app exposes no metrics and there is no ingress-nginx; use Cilium/Hubble metrics or `kube-state-metrics` if needed.
 - **Collab server:** not deployed. Share via the SPA's built-in "Shareable links" (end-to-end encrypted, no server). If real-time multi-user editing is ever needed, deploy [`excalidraw/excalidraw-room`](https://github.com/excalidraw/excalidraw-room) as a sibling Deployment and rebuild the image with `VITE_APP_COLLAB_URL` set.
 
 ## Deployment
@@ -57,11 +57,5 @@ The Excalidraw project only publishes a `latest` tag, so this deployment pins to
 docker buildx imagetools inspect excalidraw/excalidraw:latest
 ```
 
-Update the `image:` line in `deployment.yaml` with the new digest and re-apply:
-
-```bash
-kubectl apply -k applications/excalidraw/
-kubectl rollout restart deployment/excalidraw -n excalidraw
-```
-
-(If Renovate's regex `docker` manager is enabled for this repo, it will open PRs for digest bumps automatically — see [Renovate docs](https://docs.renovatebot.com/docker/).)
+Update the `image:` line in `deployment.yaml` and commit/push; ArgoCD reconciles
+the change. Renovate's Kubernetes manager opens digest-update PRs automatically.

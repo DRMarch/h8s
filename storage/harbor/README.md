@@ -1,4 +1,4 @@
-# Harbor 
+# Harbor
 
 This repository provides Kubernetes manifests for deploying [Harbor](https://goharbor.io/) — an open source, cloud-native artifact registry.
 
@@ -78,7 +78,7 @@ docker push ${HARBOR_URL}/${PROJECT}/${IMAGE_NAME}:${IMAGE_TAG}
 
 ## Use As Container Registry
 
-If you would like to set harbor as a custom container registery for a kuberentes cluster you will need to create a secret like so:
+If you would like to set Harbor as a custom container registry for a Kubernetes cluster you will need to create a secret like so:
 
 
 ```bash
@@ -91,7 +91,7 @@ kubectl create secret docker-registry harbor-cluster-robot-creds \
   --namespace=$NAMESPACE
 ```
 
->> **NOTE**: This is using an admin user here and should be a read only robot account. This is to be updated in the future.
+> **NOTE**: This currently uses the admin user and should be replaced with a read-only robot account.
 
 Then in the future when making a deployment manifest you will have to specify the secret like so:
 ```yaml

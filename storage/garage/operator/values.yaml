@@ -85,7 +85,7 @@ grafanaDashboard:
 
 
 # PrometheusRules for alerting on GarageCluster health
-## TODO implement in the future with alerting for the hole cluster
+# Alerting for the Garage cluster is not configured yet.
 prometheusRules:
   enabled: false
   labels: {}
