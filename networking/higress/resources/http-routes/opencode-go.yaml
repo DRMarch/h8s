@@ -1,0 +1,27 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: opencode-go
+  namespace: higress-system
+spec:
+  parentRefs:
+    - name: higress-gateway
+      namespace: higress-system
+      sectionName: http
+  hostnames:
+    - llm.drmarchent.com
+    - higress-internal.higress-system.svc.cluster.local
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - name: x-higress-llm-provider
+              type: Exact
+              value: go
+      backendRefs:
+        - group: networking.higress.io
+          kind: Service
+          name: opencode-go.dns
+          port: 443

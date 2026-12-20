@@ -6,7 +6,9 @@ resources:
   - ./api-key-externalsecret.yaml
   - ./mcpbridge.yaml
   - ./higress-internal-service.yaml
-  - ./ingresses
+  - ./gatewayclass.yaml
+  - ./gateway.yaml
+  - ./http-routes
   - ./wasmplugins/key-auth.yaml
   - ./mcp/base/mcp-server.yaml
   - ./wasmplugins/model-router.yaml

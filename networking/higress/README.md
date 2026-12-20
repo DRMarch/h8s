@@ -8,14 +8,20 @@ LAN client
   -> Higress gateway Service
   -> model-router (provider header + model rewrite)
   -> transformer (maps session header -> `x-opencode-session` for OpenCode backends)
-  -> provider Ingress (header match `higress.io/exact-match-header-...`)
+  -> provider HTTPRoute (exact header match `x-higress-llm-provider`)
        -> McpBridge DNS registry (`opencode-{go,zen}.dns` / `openrouter.dns`)
   -> Higress AI Proxy (rewrites to `https://opencode.ai/zen/{go,}v1` / `https://openrouter.ai/api/v1`)
   -> OpenCode Go (`https://opencode.ai`) / OpenRouter (`https://openrouter.ai`)
 ```
 
-Provider routing uses Ingresses whose backend is the McpBridge resource and
-whose `higress.io/destination` points at the DNS-registry ServiceEntries (`opencode-go.dns` / `opencode-zen.dns` / `openrouter.dns`), so the ai-proxy rewrite is sent straight to the provider over TLS — no loopback through the gateway. (Gateway API `Hostname` backends are not resolvable by the Higress 2.2.3 controller.)
+Provider routing uses Gateway API HTTPRoutes whose `backendRefs` point at the
+McpBridge DNS-registry pseudo-services via `group: networking.higress.io` and
+`kind: Service` (`opencode-go.dns` / `opencode-zen.dns` / `openrouter.dns`), so
+the ai-proxy rewrite is sent straight to the provider over TLS — no loopback
+through the gateway. Upstream TLS and SNI come from the McpBridge registry
+definitions (`protocol: https`, `sni`), not from Ingress annotations. This
+requires Higress >= 2.2.5 (the HTTPRoute custom Service backend fix); Gateway API
+`Hostname` backends remain unsupported by Higress.
 
 ## Provider credentials
 
@@ -148,7 +154,7 @@ Every MCP server is exposed as its own endpoint at `https://llm.drmarchent.com/m
 ```text
 OpenCode -> llm.drmarchent.com/mcp/servers/<name> (Bearer key)
   -> Higress gateway (key-auth FAIL_CLOSE; LLM plugins no-op on MCP JSON-RPC)
-  -> Ingress mcp-<name> (`higress.io/destination: <name>-mcp.dns`)
+  -> HTTPRoute mcp-<name> (backendRef `<name>-mcp.dns`)
   -> wasm mcp-server matchRule (`type: mcp-proxy`)
   -> upstream MCP server
 ```
@@ -159,7 +165,7 @@ OpenCode -> llm.drmarchent.com/mcp/servers/<name> (Bearer key)
 
 [`resources/mcp/servers/<name>/`](./resources/mcp/servers) is a Kustomize Component. Adding a server = copy an existing component directory and add one line to the `components:` list in [`resources/kustomization.yaml`](./resources/kustomization.yaml). Each component owns:
 
-- `ingress.yaml` — Ingress `mcp-<name>` serving `/mcp/servers/<name>` on both hosts.
+- `http-route.yaml` — HTTPRoute `mcp-<name>` serving `/mcp/servers/<name>` on both hosts.
 - `patch-mcp-server.yaml` — JSON6902 append of the `mcp-proxy` matchRule to the shared [`mcp-server` WasmPlugin](./resources/mcp/base/mcp-server.yaml).
 - `patch-mcpbridge.yaml` — JSON6902 append of the `<name>-mcp` DNS registry to the `default` McpBridge.
 
@@ -167,6 +173,7 @@ Notes:
 
 - Only the McpBridge named `default` in `higress-system` is reconciled, so registries must be appended (JSON6902) to it — the same file also carries the LLM provider registries.
 - The backend is reached through a `McpBridge` dns registry (`<name>-mcp.dns`) rather than an ExternalName Service: Higress 2.2.x no longer builds Envoy clusters for `ExternalName` backends, so a direct ExternalName Ingress backend fails with `503 cluster_not_found`. Registry-backed clusters are always pushed to the gateway, even with `PILOT_FILTER_GATEWAY_CLUSTER_CONFIG` enabled.
-- `matchRules.ingress` must contain the Envoy route name. For Ingresses in the Higress system namespace (as here), the route name is the bare Ingress name (`mcp-searxng`) — the `namespace/name` form only applies to Ingresses outside the system namespace.
+- `matchRules.ingress` must contain the Envoy route name. For HTTPRoutes in the Higress system namespace (as here), the route name is the bare HTTPRoute name (`mcp-searxng`) — the `namespace/name` form only applies to routes outside the system namespace. Keep the HTTPRoute name in sync with the WasmPlugin rule.
+- The HTTPRoute `backendRef` port must match the McpBridge registry port (`3000` for `searxng-mcp`, `8000` for `memory-service-mcp`).
 - `protocolStrategy` describes the upstream protocol generation. Use `legacy` (`2024-11-05` / `2025-03-26` / `2025-06-18`) unless the upstream only speaks `modern` (`2026-07-28`) and every client does too: modern -> legacy bridging is supported, legacy downstream -> modern-only upstream is not. `transport: http` is required with `modern`.
 - Auth reuses the domain-level `key-auth` plugin. Wasm plugin images are tag-pinned and tracked by Renovate (`mcp-server:2.0.2`).
