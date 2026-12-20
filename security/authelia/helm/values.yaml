@@ -560,6 +560,9 @@ configMap:
 persistence:
   enabled: true
   size: 1Gi
-  storageClass: longhorn
+  storageClass: longhorn-encrypted
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/encrypted-backup: enabled
   accessModes:
     - ReadWriteOnce
