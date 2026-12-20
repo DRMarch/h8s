@@ -31,7 +31,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 
 - Prefer `Kustomization` for raw YAML; use `namespace:` in `kustomization.yaml`
 - ArgoCD apps use `finalizers: [resources-finalizer.argocd.argoproj.io]`
-- Sync options: `ServerSideApply=true`, `PruneLast=true`, `CreateNamespace=true`
+- Sync options: `ServerSideApply=true`, `PruneLast=true`, and `CreateNamespace=true` when the app owns its destination namespace
 - Helm apps use multi-source: chart repo + local values file (`$h8s/...`) + `ref: h8s`
 
 ### Secrets
