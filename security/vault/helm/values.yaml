@@ -1,30 +1,41 @@
 # https://raw.githubusercontent.com/hashicorp/vault-helm/refs/tags/v0.32.0/values.yaml
 
 server:
+  # Single-node Raft (integrated storage) deployment. Scale replicas later for
+  # real HA; with one replica the PDB would block node drains (maxUnavailable=0).
   standalone:
-    enabled: true
-    config: |-
-      ui = true
-
-      listener "tcp" {
-        tls_disable = 1
-        address = "[::]:8200"
-        cluster_address = "[::]:8201"
-        # Enable unauthenticated metrics access (necessary for Prometheus Operator)
-        telemetry {
-          unauthenticated_metrics_access = "true"
-        }
-      }
-      storage "file" {
-        path = "/vault/data"
-      }
-
-      telemetry {
-        prometheus_retention_time = "30s"
-        disable_hostname = true
-      }
-  ha:
     enabled: false
+  ha:
+    enabled: true
+    replicas: 1
+    disruptionBudget:
+      enabled: false
+    raft:
+      enabled: true
+      setNodeId: true
+      config: |-
+        ui = true
+
+        listener "tcp" {
+          tls_disable = 1
+          address = "[::]:8200"
+          cluster_address = "[::]:8201"
+          # Enable unauthenticated metrics access (necessary for Prometheus Operator)
+          telemetry {
+            unauthenticated_metrics_access = "true"
+          }
+        }
+
+        storage "raft" {
+          path = "/vault/data"
+        }
+
+        service_registration "kubernetes" {}
+
+        telemetry {
+          prometheus_retention_time = "30s"
+          disable_hostname = true
+        }
   dev:
     enabled: false
   persistentVolumeClaimRetentionPolicy:

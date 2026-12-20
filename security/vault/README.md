@@ -13,6 +13,26 @@ helm install vault hashicorp/vault \
   --values helm/values.yaml
 ```
 
+## Storage backend
+
+Vault uses **integrated storage (Raft)** on the `data-vault-0` PVC, configured through
+`server.ha.enabled: true` with `replicas: 1`. The chart adds `vault-active`,
+`vault-standby`, and the `vault-discovery-role` RBAC needed by Kubernetes service
+registration; existing clients keep using the `vault` and `vault-internal` Services.
+
+With one replica this is not yet highly available, but it enables Raft snapshots for
+offsite backups:
+
+```bash
+kubectl -n vault exec vault-0 -- vault operator raft snapshot save /tmp/vault.snapshot
+```
+
+Vault is sealed after every restart. Unseal with three of the five Shamir keys:
+
+```bash
+kubectl -n vault exec vault-0 -- vault operator unseal
+```
+
 ## Resources
 
 ### Deployment Manual
