@@ -41,6 +41,8 @@ kubectl -n vault exec vault-0 -- vault operator unseal
 kubectl apply -k security/vault/resources
 ```
 
+The resources include the `vault-raft-backup` CronJob, its `vault-snapshot` ServiceAccount, the `vault-backup-config` ConfigMap, and the `vault-backup-b2` ExternalSecret. The B2 bucket name is configured in `vault-backup-config.yaml`; the public age recipient used to encrypt snapshots is also stored there.
+
 ## First Time Installation
 
 If installing for the first time, you will need to [initialise the vault](https://developer.hashicorp.com/vault/docs/commands/operator/init). Run:
@@ -217,6 +219,36 @@ Cloudflared tunnel creates a secure, encrypted connection from Cloudflare's edge
 export CLOUDFLARE_TUNNEL_TOKEN="<INSERT_YOUR_CLOUDFLARE_TUNNEL_TOKEN_HERE>"
 vault kv put kubernetes-homelab/cloudflare/tunnel private-key="$CLOUDFLARE_TUNNEL_TOKEN"
 ```
+
+### Raft Backups
+
+The `vault-raft-backup` CronJob runs daily at 03:30 UTC and keeps the last 30 age-encrypted snapshots under `vault/raft/` in the Backblaze B2 bucket.
+
+- It logs in to Vault using Kubernetes auth (`vault-snapshot` ServiceAccount in namespace `vault`, projected token audience `vault`).
+- `terraform/02-vault-secrets` creates the least-privilege `vault-raft-snapshot` Vault policy (`read` on `sys/storage/raft/snapshot`) and the `auth/kubernetes/role/vault-snapshot` role. The B2 key is written to `kubernetes-homelab/longhorn/b2` and synced into the `vault-backup-b2` Secret.
+- Snapshots are encrypted with `age` before upload. The public recipient is in `resources/vault-backup-config.yaml`; the matching private key must be kept in the password manager plus an offline copy. Without it, snapshot files cannot be decrypted.
+- Longhorn also backs up the `data-vault-0` volume. The age-encrypted Raft snapshot is an independent fallback/protection against block-backup corruption.
+
+### Restore from Raft Backup
+
+Use this when the Vault block backup is unavailable or a Vault-native snapshot point is preferred. Treat the age private key and Vault unseal keys as required recovery material.
+
+1. Pause Vault's Argo reconciliation and run the same Vault version on fresh encrypted storage.
+2. Download the chosen snapshot from B2 (`vault/raft/<timestamp>.snap.age`) and decrypt it locally with the escrowed age private key:
+
+   ```bash
+   age --decrypt -i <age-private-key-file> -o vault.snapshot vault-<timestamp>.snap.age
+   ```
+
+3. Copy the decrypted snapshot into the running Vault pod, initialise/unseal and authenticate an empty Vault with temporary credentials, then restore:
+
+   ```bash
+   vault operator raft snapshot restore -force /tmp/vault.snapshot
+   ```
+
+4. Restart the Vault pod and unseal it with 3 of the 5 original Shamir unseal keys.
+5. Authenticate with the original credentials and verify a known secret, the PKI root CA, and ESO secret sync. Resume Argo and remove temporary files and credentials.
+6. On a rebuilt cluster, update Vault's Kubernetes auth configuration with the new API server and CA.
 
 ### Pod Rescheduling
 

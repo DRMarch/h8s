@@ -85,3 +85,17 @@ variable "openrouter_api_key" {
   default     = ""
   sensitive   = true
 }
+
+variable "longhorn_b2_access_key_id" {
+  description = "Backblaze B2 application key ID for Longhorn and Vault snapshot backups. Written to kubernetes-homelab/longhorn/b2 (field: AWS_ACCESS_KEY_ID) and consumed via ESO. Leave empty or CHANGEME to skip Vault provisioning."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "longhorn_b2_secret_access_key" {
+  description = "Backblaze B2 application key secret for Longhorn and Vault snapshot backups. Written to kubernetes-homelab/longhorn/b2 (field: AWS_SECRET_ACCESS_KEY) and consumed via ESO. Leave empty or CHANGEME to skip Vault provisioning."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

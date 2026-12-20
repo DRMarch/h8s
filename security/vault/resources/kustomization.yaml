@@ -1,4 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
+  - ./vault-backup-config.yaml
+  - ./vault-backup-cronjob.yaml
+  - ./vault-backup-externalsecret.yaml
+  - ./vault-backup-sa.yaml
   - ./vault-sa-tokenreview-binding.yaml

@@ -4,5 +4,6 @@ namespace: monitoring
 resources:
   - ./discord-webhook-externalsecret.yaml
   - ./alertmanager-config.yaml
+  - ./backup-rules.yaml
   - ./cnpg-rules.yaml
   - ./higress.yaml

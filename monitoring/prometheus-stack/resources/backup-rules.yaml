@@ -1,0 +1,77 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: backup
+  namespace: monitoring
+  labels:
+    release: prometheus-stack
+spec:
+  groups:
+    - name: backup.rules
+      rules:
+        - alert: LonghornBackupFailed
+          expr: max by (namespace, volume, backup, recurring_job) (longhorn_backup_state == 4) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Longhorn backup failed for volume {{ $labels.volume }}
+            description: >-
+              Backup {{ $labels.backup }} for volume {{ $labels.volume }} is in
+              Error state. Check the Longhorn backup target and recent backup
+              logs for the encrypted-backup recurring job.
+
+        - alert: LonghornBackupTargetUnavailable
+          expr: max by (namespace, backup_target) (longhorn_backup_target_status{condition="unavailable"}) > 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: Longhorn backup target {{ $labels.backup_target }} is unavailable
+            description: >-
+              Longhorn cannot reach backup target {{ $labels.backup_target }}.
+              Check the B2 bucket URL, longhorn-b2 credentials, and network
+              connectivity.
+
+        - alert: LonghornBackupOverdue
+          expr: |
+            (time() - (
+              (max by (pvc, pvc_namespace) (longhorn_volume_last_backup_at) > 0)
+              or on (pvc, pvc_namespace)
+              label_replace(label_replace(
+                kube_persistentvolumeclaim_created,
+                "pvc", "$1", "persistentvolumeclaim", "(.+)"
+              ), "pvc_namespace", "$1", "namespace", "(.+)")
+            ) > 172800)
+            and on (pvc, pvc_namespace)
+            label_replace(label_replace(
+              kube_persistentvolumeclaim_labels{label_recurring_job_group_longhorn_io_encrypted_backup="enabled"},
+              "pvc", "$1", "persistentvolumeclaim", "(.+)"
+            ), "pvc_namespace", "$1", "namespace", "(.+)")
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Longhorn claim {{ $labels.pvc_namespace }}/{{ $labels.pvc }} has no backup in 48 hours
+            description: >-
+              The encrypted-backup Longhorn claim {{ $labels.pvc_namespace }}/{{ $labels.pvc }}
+              has no successful backup in the last 48 hours. Check the daily-backup
+              RecurringJob and backup target. New claims have a 48-hour grace period.
+
+        - alert: VaultBackupOverdue
+          expr: |
+            (time() - (
+              (kube_cronjob_status_last_successful_time{namespace="vault", cronjob="vault-raft-backup"} > 0)
+              or kube_cronjob_created{namespace="vault", cronjob="vault-raft-backup"}
+            ) > 172800)
+            and on (namespace, cronjob)
+              (kube_cronjob_spec_suspend{namespace="vault", cronjob="vault-raft-backup"} == 0)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Vault raft snapshot backup has no success in 48 hours
+            description: >-
+              The vault-raft-backup CronJob in namespace vault has not succeeded
+              in the last 48 hours. Check its Job logs, Vault auth role, and B2
+              upload credentials.

@@ -1,0 +1,17 @@
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: daily-backup
+  namespace: longhorn-system
+  labels:
+    app.kubernetes.io/name: daily-backup
+    app.kubernetes.io/part-of: longhorn
+spec:
+  name: daily-backup
+  cron: "0 3 * * *"  # 03:00 UTC
+  task: backup
+  groups:
+    - encrypted-backup
+  retentionPolicy: age-based
+  retainAge: 720h
+  concurrency: 2

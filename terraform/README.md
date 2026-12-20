@@ -100,6 +100,8 @@ For Higress OpenCode Go, set `opencode_go_api_keys` to the ordered list of keys.
 
 For OpenRouter, set `openrouter_api_key`; written to `kubernetes-homelab/higress/openrouter`.
 
+For Backblaze B2 backups, set `longhorn_b2_access_key_id` and `longhorn_b2_secret_access_key`; written to `kubernetes-homelab/longhorn/b2`. The Vault secrets workspace also creates the `vault-raft-snapshot` policy and `vault-snapshot` Kubernetes auth role used by the `vault-raft-backup` CronJob. Separately, set the B2 bucket name in `storage/longhorn/values.yaml` and `security/vault/resources/vault-backup-config.yaml` (currently `longhorn-pvc-backups`).
+
 Variables are in [`02-vault-secrets/variables.tf`](./02-vault-secrets/variables.tf):
 
 | Variable | Default | Description |
@@ -117,6 +119,8 @@ Variables are in [`02-vault-secrets/variables.tf`](./02-vault-secrets/variables.
 | `github_release_monitor_discord_webhook_url` | `""` | github-release-monitor Discord webhook |
 | `opencode_go_api_keys` | `[]` | OpenCode Go API keys |
 | `openrouter_api_key` | `""` | OpenRouter API key |
+| `longhorn_b2_access_key_id` | `""` | B2 application key ID for Longhorn + Vault backups |
+| `longhorn_b2_secret_access_key` | `""` | B2 application key secret for Longhorn + Vault backups |
 
 ### Outputs
 
@@ -216,3 +220,4 @@ Read keys with `../tf output -json api_keys`. Each key is stored at `kubernetes-
 | `kubernetes-homelab/grimmory/admin-credentials` | `username`, `password` | Grimmory |
 | `kubernetes-homelab/harbor/internal-secrets` | `secret`, `CSRF_KEY`, `secretKey`, `JOBSERVICE_SECRET`, `REGISTRY_HTTP_SECRET`, `REGISTRY_PASSWD`, `REGISTRY_HTPASSWD`, `tls.key`, `tls.crt` | Harbor |
 | `kubernetes-homelab/higress/api-keys/<consumer>` | `api-key` | Higress key-auth |
+| `kubernetes-homelab/longhorn/b2` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINTS` | Longhorn B2 backup target + Vault Raft snapshot export |
