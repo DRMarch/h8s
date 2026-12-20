@@ -41,6 +41,11 @@ server:
   persistentVolumeClaimRetentionPolicy:
     whenDeleted: Retain
     whenScaled: Retain
+  dataStorage:
+    storageClass: longhorn-encrypted
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/encrypted-backup: enabled
 serverTelemetry:
   serviceMonitor:
     enabled: true
