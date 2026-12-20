@@ -51,7 +51,7 @@ alertmanager:
     storage:
       volumeClaimTemplate:
         spec:
-          storageClassName: longhorn
+          storageClassName: longhorn-encrypted
           accessModes:
             - ReadWriteOnce
           resources:
