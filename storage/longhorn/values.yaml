@@ -23,6 +23,12 @@ longhornUI:
   replicas: 1
 
 
+persistence:
+  defaultClass: false
+  reclaimPolicy: Retain
+  defaultClassReplicaCount: 2
+
+
 metrics:
   serviceMonitor:
     enabled: true

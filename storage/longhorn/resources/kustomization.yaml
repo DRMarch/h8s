@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: longhorn-system
 resources:
   - ./networkpolicy-allow-monitoring.yaml
+  - ./storageclass-encrypted.yaml
