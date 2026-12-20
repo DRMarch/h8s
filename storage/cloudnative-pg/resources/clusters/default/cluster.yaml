@@ -7,11 +7,16 @@ spec:
   description: Default postgres cluster
   imageName: ghcr.io/cloudnative-pg/postgresql:17.11-standard-trixie
   instances: 1
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/encrypted-backup: enabled
   postgresql:
     parameters:
       max_connections: "100"
   storage:
     size: 1Gi
+    storageClass: longhorn-encrypted
   resources:
     requests:
       memory: 256Mi

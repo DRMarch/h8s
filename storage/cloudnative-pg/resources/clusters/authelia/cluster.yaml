@@ -7,8 +7,13 @@ spec:
   description: Postgres cluster for Authelia
   imageName: ghcr.io/cloudnative-pg/postgresql:17.11-standard-trixie
   instances: 1
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/encrypted-backup: enabled
   storage:
     size: 5Gi
+    storageClass: longhorn-encrypted
   managed:
     roles:
       - name: authelia

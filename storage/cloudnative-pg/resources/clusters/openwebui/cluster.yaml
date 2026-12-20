@@ -7,8 +7,13 @@ spec:
   description: Postgres cluster for Open WebUI
   imageName: ghcr.io/cloudnative-pg/postgresql:17.11-standard-trixie
   instances: 1
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/encrypted-backup: enabled
   storage:
     size: 1Gi
+    storageClass: longhorn-encrypted
   managed:
     roles:
       - name: openwebui
