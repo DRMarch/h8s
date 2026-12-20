@@ -28,4 +28,3 @@ spec:
         superuser: false
         passwordSecret:
           name: pg-default-credentials
-          key: password

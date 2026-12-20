@@ -22,5 +22,4 @@ spec:
         superuser: false
         passwordSecret:
           name: cnpg-authelia-user-credentials
-          key: password
   enableSuperuserAccess: false

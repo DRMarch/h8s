@@ -22,5 +22,4 @@ spec:
         superuser: false
         passwordSecret:
           name: cnpg-openwebui-user-credentials
-          key: password
   enableSuperuserAccess: false

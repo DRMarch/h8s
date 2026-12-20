@@ -22,5 +22,4 @@ spec:
         superuser: false
         passwordSecret:
           name: cnpg-endurain-user-credentials
-          key: password
   enableSuperuserAccess: false

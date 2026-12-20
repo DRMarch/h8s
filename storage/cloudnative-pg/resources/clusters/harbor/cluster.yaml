@@ -21,5 +21,4 @@ spec:
         superuser: false
         passwordSecret:
           name: cnpg-harbor-user-credentials
-          key: password
   enableSuperuserAccess: false
