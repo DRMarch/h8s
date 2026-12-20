@@ -17,7 +17,7 @@ variable "vault_kv_mount" {
 }
 
 variable "vault_token_file" {
-  description = "Path to file containing the Vault root token (JSON with .root_token key). Omit if vault_token is set via secrets.auto.tfvars."
+  description = "Path to file containing the Vault root token (JSON with .root_token key). Omit if TF_VAR_vault_token is set in terraform/secrets.env.age."
   type        = string
   default     = ""
 }

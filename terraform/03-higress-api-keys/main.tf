@@ -5,11 +5,11 @@
 #
 # The ExternalSecret and key-auth WasmPlugin that consume the keys are
 # rendered from the same list in manifests.tf. Keys are recoverable from
-# `terraform output -json api_keys` or from Vault.
+# `../tf output -json api_keys` or from Vault.
 
 locals {
   vault_token_cmd = var.vault_token != "" ? "echo '${var.vault_token}'" : "jq -r '.root_token' ${var.vault_token_file}"
-  all_consumers = distinct(concat(var.higress_external_api_consumers, var.higress_internal_api_consumers))
+  all_consumers   = distinct(concat(var.higress_external_api_consumers, var.higress_internal_api_consumers))
 
   # Full key = "sk-" + the generated random part.
   api_keys = {
@@ -63,7 +63,7 @@ resource "null_resource" "vault_higress_api_key" {
 }
 
 output "api_keys" {
-  description = "Generated API key per consumer (sensitive). Retrieve with `terraform output -json api_keys`."
+  description = "Generated API key per consumer (sensitive). Retrieve with `../tf output -json api_keys`."
   value = {
     for name in sort(local.all_consumers) : name => local.api_keys[name]
   }

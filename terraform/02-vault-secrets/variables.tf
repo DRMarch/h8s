@@ -17,7 +17,7 @@ variable "vault_kv_mount" {
 }
 
 variable "vault_token_file" {
-  description = "Path to file containing the Vault root token (JSON with .root_token key). Omit if vault_token is set via secrets.auto.tfvars."
+  description = "Path to file containing the Vault root token (JSON with .root_token key). Omit if TF_VAR_vault_token is set in terraform/secrets.env.age."
   type        = string
   default     = ""
 }
@@ -28,7 +28,7 @@ variable "authelia_docker_image" {
   default     = "ghcr.io/authelia/authelia:latest"
 }
 
-# ---- Bring-Your-Own Secrets (populated via secrets.auto.tfvars) ----
+# ---- Bring-Your-Own Secrets (TF_VAR_* from terraform/secrets.env.age) ----
 
 variable "vault_token" {
   description = "Vault root token. Set this OR vault_token_file. Takes precedence over vault_token_file."

@@ -17,7 +17,7 @@ cd terraform/<workspace>
 ../tf apply
 ```
 
-The wrapper decrypts `terraform/secrets.env.age` in memory, exports only `TF_VAR_*` entries, and runs OpenTofu. It also enables state/plan encryption and rejects legacy plaintext `*.auto.tfvars` files.
+The wrapper decrypts `terraform/secrets.env.age` in memory, exports only `TF_VAR_*` entries, and runs OpenTofu. It rejects legacy plaintext `*.auto.tfvars` files; each workspace's `encryption.tf` enforces state/plan encryption.
 
 Templates only render Vault path references. Secret generation only writes to Vault. ESO pulls the resulting values into Kubernetes.
 
@@ -67,13 +67,14 @@ cd terraform/01-templates
 ../tf apply
 ```
 
-Rendered files are written to their target directories and committed. Variables are in [`templates/variables.tf`](./templates/variables.tf):
+Rendered files are written to their target directories and committed. Variables are in [`01-templates/variables.tf`](./01-templates/variables.tf):
 
 | Variable | Default | Description |
 |---|---|---|
 | `kube_vip_ip` | `192.168.1.10` | LAN VIP for the cluster |
 | `coredns_ip` | `192.168.1.11` | LAN IP for CoreDNS |
 | `gateway_lan_ip` | `192.168.1.12` | LAN IP for ingress |
+| `gateway_cloudflare_ip` | `20.0.0.0` | Fixed IP for the Cloudflare tunnel gateway |
 | `kubernetes_domain` | `drmarchent.com` | Ingress domain |
 | `s3_buckets` | `{ default = {}, mlflow = { max_size = "1Gi", import_key = true } }` | Garage S3 buckets |
 | `opencode_go_api_token_count` | `1` | Must match `length(opencode_go_api_keys)` in `02-vault-secrets/` |
@@ -86,7 +87,7 @@ For Higress OpenCode Go, set `opencode_go_api_keys` to the ordered list of keys.
 
 For OpenRouter, set `openrouter_api_key`; written to `kubernetes-homelab/higress/openrouter`.
 
-Variables are in [`vault-secrets/variables.tf`](./vault-secrets/variables.tf):
+Variables are in [`02-vault-secrets/variables.tf`](./02-vault-secrets/variables.tf):
 
 | Variable | Default | Description |
 |---|---|---|
@@ -111,11 +112,17 @@ Variables are in [`vault-secrets/variables.tf`](./vault-secrets/variables.tf):
 ../tf output -raw authelia_guest_password
 ../tf output -raw grafana_oidc_client_secret
 ../tf output -raw endurain_oidc_client_secret
+../tf output -raw bytestash_oidc_client_secret
+../tf output -raw argocd_oidc_client_secret
 ../tf output -raw openwebui_oidc_client_secret
 ../tf output -raw openwebui_secret_key
 ../tf output -raw cnpg_authelia_password
 ../tf output -raw endurain_fernet_key
 ../tf output -raw endurain_secret_key
+../tf output -raw endurain_admin_password
+../tf output -raw searxng_secret_key
+../tf output -raw searxng_metrics_password
+../tf output -raw grimmory_oidc_client_secret
 ```
 
 Persist them after bootstrap if needed (the file is sensitive):
@@ -142,7 +149,7 @@ cd terraform/02-vault-secrets
 ../tf apply -replace=null_resource.vault_authelia_openwebui_oidc
 ```
 
-The provisioners read back the written path so failed writes fail the apply.
+The provisioners use `set -e`, so a failed `vault kv put` fails the apply.
 
 `authelia/*-password` paths store only the argon2 hash. If state is lost, the plaintext is unrecoverable and the user must be reset (see `security/authelia/README.md`).
 
@@ -169,12 +176,30 @@ Read keys with `../tf output -json api_keys`. Each key is stored at `kubernetes-
 | `kubernetes-homelab/authelia/guest-password` | `hash` (argon2) | Authelia guest |
 | `kubernetes-homelab/authelia/grafana-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + Grafana |
 | `kubernetes-homelab/authelia/endurain-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + Endurain |
+| `kubernetes-homelab/authelia/bytestash-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + ByteStash |
+| `kubernetes-homelab/authelia/argocd-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + ArgoCD |
+| `kubernetes-homelab/authelia/mlflow-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + MLflow |
+| `kubernetes-homelab/authelia/openwebui-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + Open WebUI |
+| `kubernetes-homelab/authelia/grimmory-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + Grimmory |
+| `kubernetes-homelab/bytestash/jwt` | `secret`, `token-expiry` | ByteStash |
+| `kubernetes-homelab/bytestash/oidc` | `client-secret-plaintext` | ByteStash |
+| `kubernetes-homelab/searxng/searxng-secret` | `SECRET`, `METRICS_PASSWORD`, `METRICS_USERNAME` | SearXNG |
+| `kubernetes-homelab/mlflow/oidc` | `secret-key` | MLflow |
+| `kubernetes-homelab/openwebui/secret-key` | `secret-key` | Open WebUI |
+| `kubernetes-homelab/garage/mlflow-garage-credentials` | `access-key-id`, `secret-access-key` | Garage + MLflow |
 | `kubernetes-homelab/cnpg/authelia-user-credentials` | `username`, `password` | CNPG + Authelia |
 | `kubernetes-homelab/endurain/fernet-key` | `fernet_key` | Endurain |
 | `kubernetes-homelab/endurain/secret-key` | `secret_key` | Endurain |
+| `kubernetes-homelab/endurain/admin-credentials` | `username`, `password` | Endurain |
 | `kubernetes-homelab/renovate/github` | `token` | Renovate |
+| `kubernetes-homelab/alertmanager/discord-webhook` | `url` | Alertmanager |
 | `kubernetes-homelab/model-watch/webhook-url` | `url` | model-watch |
 | `kubernetes-homelab/github-release-monitor/config` | `better-auth-secret`, `auth-setup-token`, `github-token` | github-release-monitor |
 | `kubernetes-homelab/github-release-monitor/discord-webhook` | `url` | github-release-monitor |
 | `kubernetes-homelab/higress/opencode-go` | `api-token-1..N` | Higress OpenCode Go |
 | `kubernetes-homelab/higress/openrouter` | `api-key` | Higress OpenRouter |
+| `kubernetes-homelab/grimmory/oidc` | `client-secret-plaintext` | Grimmory |
+| `kubernetes-homelab/grimmory/mariadb` | `root-password`, `user-password` | Grimmory MariaDB |
+| `kubernetes-homelab/grimmory/admin-credentials` | `username`, `password` | Grimmory |
+| `kubernetes-homelab/harbor/internal-secrets` | `secret`, `CSRF_KEY`, `secretKey`, `JOBSERVICE_SECRET`, `REGISTRY_HTTP_SECRET`, `REGISTRY_PASSWD`, `REGISTRY_HTPASSWD`, `tls.key`, `tls.crt` | Harbor |
+| `kubernetes-homelab/higress/api-keys/<consumer>` | `api-key` | Higress key-auth |

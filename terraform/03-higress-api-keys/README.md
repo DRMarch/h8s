@@ -1,6 +1,6 @@
 # Higress API Keys
 
-Generates the API keys used by the Higress [`key-auth`](https://higress.ai/en/docs/latest/user/plugins/authentication/key-auth/) plugin and renders the relevant K8s manifests and pushes the keys to the vault.
+Generates the API keys used by the Higress [`key-auth`](https://higress.ai/en/docs/latest/user/plugins/authentication/key-auth/) plugin, pushes them to Vault, and renders the relevant Kubernetes manifests.
 
 
 ## Quick start
@@ -16,7 +16,7 @@ Secrets (including `TF_VAR_vault_token`) come from the shared
 
 ## Getting an API key
 
-To get and API key for a consumer run:
+To get an API key for a consumer run:
 
 ```bash
 CONSUMER="<CONSUMER_NAME>"

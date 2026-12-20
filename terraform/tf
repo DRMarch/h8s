@@ -7,7 +7,7 @@
 #   ../tf plan
 #   ../tf apply
 # Or from terraform/:
-#   ./tf -chdir=vault-secrets apply
+#   ./tf -chdir=02-vault-secrets apply
 #
 # `age --decrypt` prompts for the passphrase on the terminal and plaintext
 # never touches the disk. Only lines whose names start with TF_VAR_ are exported
@@ -45,7 +45,7 @@ tf: missing $secrets
     4. Verify a round-trip before first use:
          age --decrypt $secrets >/dev/null
 
-  The encrypted file is gitignored for now — keep a backup in your password
+  The encrypted file is gitignored — keep a backup in your password
   manager or offline storage. See $example for the file layout.
 EOF
   exit 1
@@ -88,7 +88,7 @@ if ! decrypted="$(age --decrypt "$secrets")"; then
   exit 1
 fi
 
-# Export only Terraform input variables; bootstrap/recovery keys are ignored.
+# Export only OpenTofu input variables; bootstrap/recovery keys are ignored.
 while IFS= read -r line; do
   line="${line%$'\r'}"
   [[ -z "$line" || "$line" == \#* ]] && continue

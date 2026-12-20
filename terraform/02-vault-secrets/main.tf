@@ -1,54 +1,18 @@
 # ============================================================
-# Vault Secrets Provisioning — Authelia + CNPG + Renovate + Bytestash + SearXNG + MLflow
+# Vault Secrets Provisioning
 # ============================================================
-# Provisions secret values in Vault for Authelia (encryption key,
-# session secret, HMAC secret, admin password, OIDC client secrets),
-# CNPG (database credentials), the Renovate GitHub App, ByteStash
-# (JWT secret, OIDC client secret), SearXNG (secret key, metrics),
-# and MLflow (OIDC client secret, session key).
+# Generates secrets and pushes them to Vault via `kubectl exec`.
+# Generated paths and keys are listed in terraform/README.md.
 #
-# Generated secrets:
-#   - authelia/encryption-key        -> encryption-key
-#   - authelia/session-secret        -> session-secret
-#   - authelia/hmac-secret           -> hmac-secret
-#   - authelia/admin-password        -> hash (argon2)
-#   - authelia/grafana-oidc          -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - authelia/endurain-oidc         -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - authelia/bytestash-oidc        -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - authelia/argocd-oidc           -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - authelia/mlflow-oidc           -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - authelia/openwebui-oidc        -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - authelia/grimmory-oidc         -> client-secret-hash (pbkdf2)
-#                                      client-secret-plaintext
-#   - openwebui/secret-key           -> secret-key
-#   - mlflow/oidc                    -> secret-key
-#   - garage/mlflow-garage-credentials -> access-key-id
-#                                        secret-access-key
-#   - cnpg/authelia-user-credentials -> username, password
-#   - endurain/fernet-key            -> fernet_key  (url-safe base64, 44 chars)
-#   - endurain/secret-key            -> secret_key  (url-safe base64, 44 chars)
-#   - endurain/admin-credentials     -> username, password
-#   - bytestash/jwt                  -> secret, token-expiry
-#   - bytestash/oidc                 -> client-secret-plaintext
-#   - grimmory/mariadb               -> root-password, user-password
-#   - grimmory/oidc                  -> client-secret-plaintext
-#   - grimmory/admin-credentials     -> username, password
-#   - renovate/github                -> token (GitHub fine-grained PAT)
-#   - searxng/searxng-secret         -> SECRET, METRICS_PASSWORD, METRICS_USERNAME
-#
-# Bring-your-own secrets (via secrets.auto.tfvars):
-#   - vault_token, github_pat_token
+# Inputs (TF_VAR_* from terraform/secrets.env.age via ../tf):
+#   vault_token, github_pat_token, discord_webhook_url,
+#   model_watch_webhook_url, github_release_monitor_*,
+#   opencode_go_api_keys, openrouter_api_key
 #
 # Requires:
 #   - Vault initialised and unsealed
 #   - kubectl access to the cluster
-#   - secrets.auto.tfvars (or vault_token_file + -var flags)
+#   - secrets.env.age prepared per terraform/README.md
 # ============================================================
 
 # ---- Random Password Generators ----
@@ -774,8 +738,7 @@ resource "null_resource" "vault_authelia_openwebui_oidc" {
         echo "$RAW" >&2
         exit 1
       fi
-      HASH=$(echo "$RAW" | sed -n 's/^Digest: //p' | tr -d '
- ')
+      HASH=$(echo "$RAW" | sed -n 's/^Digest: //p' | tr -d '\r\n ')
 
       case "$HASH" in
         '$'*) ;;

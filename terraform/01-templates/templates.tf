@@ -2,8 +2,7 @@
 resource "local_file" "setup" {
   filename = "${path.module}/${local.project_root}/SETUP.md"
   content = templatefile("${path.module}/templates/SETUP.md.tftpl", {
-    last_updated = local.last_updated
-    kube_vip_ip  = var.kube_vip_ip
+    kube_vip_ip = var.kube_vip_ip
   })
 }
 
