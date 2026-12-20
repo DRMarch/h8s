@@ -21,6 +21,16 @@ metrics:
 
 persistence:
   enabled: true
+  persistentVolumeClaim:
+    registry:
+      storageClass: longhorn-encrypted
+    jobservice:
+      jobLog:
+        storageClass: longhorn-encrypted
+    redis:
+      storageClass: longhorn-encrypted
+    trivy:
+      storageClass: longhorn-encrypted
 
 updateStrategy:
   type: Recreate
