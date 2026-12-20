@@ -12,7 +12,7 @@ spec:
         endpoint: "/push"
         port: "12000"
         method: "POST"
-        url: "https://argo-hook.svc.cluster.local.com"
+        # Set url to an externally reachable endpoint if using GitHub webhook auto-registration.
       events:
         - "push"
       webhookSecret:

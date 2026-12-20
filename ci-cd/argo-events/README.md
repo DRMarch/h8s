@@ -19,10 +19,12 @@ The GitHub App private key is stored in Vault at `kubernetes-homelab/argo-events
 
 ## Deployment
 
-Argo Events itself is installed via the `argocd-helm` bootstrap application (it shares a chart with Argo CD). The `h8s-github-listener` and any `Sensor` resources are applied with:
+The EventSource and ExternalSecret are applied with:
 
 ```bash
 kubectl apply -k ci-cd/argo-events/resources
 ```
 
-After the initial bootstrap, ArgoCD reconciles these resources.
+This directory currently provides the EventSource and GitHub App secret only;
+install the Argo Events controller and add a Sensor/Workflow before relying on
+event delivery.

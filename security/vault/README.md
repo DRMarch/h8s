@@ -2,7 +2,7 @@
 
 ## Helm
 
-## Deployment Manual
+### Deployment Manual
 ```bash
 helm repo add hashicorp https://helm.releases.hashicorp.com
 
@@ -136,10 +136,10 @@ vault login
 
 Follow the next subsections for the expected API keys
 
-#### GitHub App 
+#### GitHub App
 
 ##### Argo Events
-Argo Events uses a GitHub App private key to authenticate with your repository and trigger Argo Workflows based on repository events.
+Argo Events uses a GitHub App private key to authenticate with the repository and trigger workflows from repository events.
 
 ```bash
 export ARGO_EVENTS_GITHUB_APP_PRIVATE_KEY="<INSERT_YOUR_GITHUB_APP_PRIVATE_KEY_HERE>"
