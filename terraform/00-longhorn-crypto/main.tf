@@ -24,8 +24,6 @@ resource "null_resource" "longhorn_crypto" {
         --from-literal=CRYPTO_KEY_HASH=sha256 \
         --from-literal=CRYPTO_KEY_SIZE=256 \
         --from-literal=CRYPTO_PBKDF=argon2i \
-        --from-literal=CRYPTO_PBKDF_FORCE_ITERATIONS=200000 \
-        --from-literal=CRYPTO_PBKDF_MEMORY=0 \
         --dry-run=client -o yaml | kubectl apply -f -
     EOT
   }
