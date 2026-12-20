@@ -14,10 +14,10 @@ spec:
   storage:
     metadata:
       size: 10Gi
-      storageClassName: longhorn
+      storageClassName: longhorn-encrypted
     data:
       size: 10Gi
-      storageClassName: longhorn
+      storageClassName: longhorn-encrypted
   admin:
     bindPort: 3903
     adminTokenSecretRef:
