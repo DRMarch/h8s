@@ -3,9 +3,13 @@ kind: PersistentVolumeClaim
 metadata:
   name: endurain-data
   namespace: endurain
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/encrypted-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: longhorn-encrypted
   resources:
     requests:
       storage: 10Gi
