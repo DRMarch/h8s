@@ -5,6 +5,31 @@ defaultRules:
   disabled:
     Watchdog: true
 
+kubeApiServer:
+  serviceMonitor:
+    # apiserver /metrics is ~21 MB per scrape due to CRD metric cardinality.
+    interval: 1m
+    metricRelabelings:
+      # kube-prometheus-stack default: drop noisy histogram buckets.
+      - action: drop
+        regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+        sourceLabels:
+          - __name__
+          - le
+      # Drop unused high-cardinality metric families.
+      - action: drop
+        regex: (apiserver_request_duration_seconds|etcd_request_duration_seconds|apiserver_request_body_size_bytes|apiserver_response_sizes)_.*
+        sourceLabels:
+          - __name__
+      - action: drop
+        regex: (apiserver_watch_events_dispatch_duration_seconds|apiserver_watch_events_sizes|apiserver_watch_list_duration_seconds|apiserver_storage_list_duration_seconds)_.*
+        sourceLabels:
+          - __name__
+      - action: drop
+        regex: (apiserver_watch_cache_read_wait_seconds|apiserver_watch_cache_initialization_duration_seconds)_.*
+        sourceLabels:
+          - __name__
+
 kubeEtcd:
   enabled: false
 
