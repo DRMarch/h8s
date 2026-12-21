@@ -24,3 +24,4 @@ resources:
   - ./certificates/mlflow-homelab-local.yaml
   - ./certificates/chat-homelab-local.yaml
   - ./certificates/memory-service-homelab-local.yaml
+  - ./certificates/immich-homelab-local.yaml

@@ -1,0 +1,131 @@
+# https://github.com/immich-app/immich-charts/blob/immich-0.14.0/charts/immich/values.yaml
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          tag: v4.0.0
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          capabilities:
+            drop:
+              - ALL
+
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+
+server:
+  controllers:
+    main:
+      replicas: 1
+      containers:
+        main:
+          env:
+            TZ: Europe/London
+            HOME: /tmp
+            DB_HOSTNAME: cnpg-immich-rw.immich.svc.cluster.local
+            DB_PORT: "5432"
+            DB_USERNAME: immich
+            DB_DATABASE_NAME: immich
+            DB_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: cnpg-immich-user-credentials
+                  key: password
+            IMMICH_CONFIG_OAUTH_ENABLED: "true"
+            IMMICH_CONFIG_OAUTH_ISSUER_URL: https://auth.drmarchent.com
+            IMMICH_CONFIG_OAUTH_CLIENT_ID: immich
+            IMMICH_CONFIG_OAUTH_CLIENT_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: immich-oidc
+                  key: client-secret
+            IMMICH_CONFIG_OAUTH_SCOPE: "openid profile email groups immich"
+            IMMICH_CONFIG_OAUTH_TOKEN_ENDPOINT_AUTH_METHOD: client_secret_post
+            IMMICH_CONFIG_OAUTH_ROLE_CLAIM: immich_role
+            IMMICH_CONFIG_OAUTH_AUTO_REGISTER: "true"
+            IMMICH_CONFIG_OAUTH_BUTTON_TEXT: Login with Authelia
+            IMMICH_CONFIG_OAUTH_MOBILE_OVERRIDE_ENABLED: "true"
+            IMMICH_CONFIG_OAUTH_MOBILE_REDIRECT_URI: https://photos.drmarchent.com/api/oauth/mobile-redirect
+            IMMICH_CONFIG_PASSWORD_LOGIN_ENABLED: "false"
+            IMMICH_ALLOW_SETUP: "false"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+  persistence:
+    cache:
+      enabled: true
+      type: persistentVolumeClaim
+      existingClaim: immich-server-cache
+    tmp:
+      type: emptyDir
+      globalMounts:
+        - path: /tmp
+
+machine-learning:
+  controllers:
+    main:
+      replicas: 1
+      containers:
+        main:
+          env:
+            TZ: Europe/London
+            HOME: /tmp
+            TRANSFORMERS_CACHE: /cache
+            HF_XET_CACHE: /cache/huggingface-xet
+            MPLCONFIGDIR: /cache/matplotlib-config
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+  persistence:
+    cache:
+      enabled: true
+      type: persistentVolumeClaim
+      existingClaim: immich-ml-cache
+    tmp:
+      type: emptyDir
+      globalMounts:
+        - path: /tmp
+
+valkey:
+  enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+  persistence:
+    tmp:
+      type: emptyDir
+      globalMounts:
+        - path: /tmp
+
+immich:
+  metrics:
+    enabled: true
+  persistence:
+    library:
+      existingClaim: immich-library

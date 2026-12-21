@@ -239,6 +239,18 @@ spec:
         certificateRefs:
           - name: grimmory-homelab-local-tls
             namespace: grimmory
+    - protocol: HTTPS
+      name: home-lan-immich
+      hostname: photos.drmarchent.com
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: immich-homelab-local-tls
+            namespace: immich
     - protocol: HTTP
       name: http-redirect
       port: 80

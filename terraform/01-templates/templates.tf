@@ -143,6 +143,13 @@ resource "local_file" "certificates_grimmory" {
   })
 }
 
+resource "local_file" "certificates_immich" {
+  filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/immich-homelab-local.yaml"
+  content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/immich-homelab-local.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 ############
 ## Cilium ##
 ############
@@ -321,6 +328,13 @@ resource "local_file" "http_route_grimmory" {
   })
 }
 
+resource "local_file" "http_route_immich" {
+  filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/immich.yaml"
+  content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/immich.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 resource "local_file" "http_route_llm" {
   filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/llm.yaml"
   content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/llm.yaml.tftpl", {
@@ -455,6 +469,11 @@ resource "local_file" "authelia_mlflow_client_secret_externalsecret" {
 resource "local_file" "authelia_grimmory_client_secret_externalsecret" {
   filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/grimmory-client-secret-externalsecret.yaml"
   content  = templatefile("${path.module}/templates/security/authelia/grimmory-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_immich_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/immich-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/immich-client-secret-externalsecret.yaml.tftpl", {})
 }
 
 resource "local_file" "argocd_dex_oidc_secret_externalsecret" {

@@ -125,6 +125,11 @@ resource "random_password" "authelia_grimmory_oidc_plaintext" {
   special = false
 }
 
+resource "random_password" "authelia_immich_oidc_plaintext" {
+  length  = 64
+  special = false
+}
+
 resource "random_password" "grimmory_mariadb_root_password" {
   # alphanumeric: safe for MariaDB entrypoint and JDBC env usage.
   length  = 64
@@ -1290,4 +1295,82 @@ resource "null_resource" "vault_grimmory_admin_credentials" {
       "
     EOT
   }
+}
+
+# ---- Vault Push: Immich OIDC (pbkdf2 hash + plaintext) ----
+
+resource "null_resource" "vault_authelia_immich_oidc" {
+  triggers = {
+    plaintext = random_password.authelia_immich_oidc_plaintext.result
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      set -e
+      TMP_CONFIG=$(mktemp)
+      trap 'rm -f "$TMP_CONFIG"' EXIT
+      cat > "$TMP_CONFIG" <<EOF
+      authentication_backend:
+        file:
+          path: /dev/null
+      EOF
+
+      if ! RAW=$(docker run --rm \
+          -v "$TMP_CONFIG:/config/configuration.yml:ro" \
+          ${var.authelia_docker_image} \
+          authelia crypto hash generate pbkdf2 \
+          --password '${random_password.authelia_immich_oidc_plaintext.result}' \
+          --no-confirm 2>&1); then
+        echo "ERROR: authelia crypto hash generate (pbkdf2) for immich failed. Output:" >&2
+        echo "$RAW" >&2
+        exit 1
+      fi
+      HASH=$(echo "$RAW" | sed -n 's/^Digest: //p' | tr -d '\r\n ')
+
+      case "$HASH" in
+        '$'*) ;;
+        *) echo "ERROR: immich OIDC client secret hash invalid. Raw output:" >&2
+           echo "$RAW" >&2
+           echo "Extracted hash: '$HASH'" >&2
+           exit 1 ;;
+      esac
+      if echo "$HASH" | grep -q ' '; then
+        echo "ERROR: immich OIDC client secret hash contains whitespace: $HASH" >&2
+        exit 1
+      fi
+
+      VAULT_TOKEN=$(${local.vault_token_cmd})
+      kubectl exec ${var.vault_pod} -n ${var.vault_namespace} -- /bin/sh -c "
+        export VAULT_TOKEN='$VAULT_TOKEN'
+        vault kv put ${var.vault_kv_mount}/authelia/immich-oidc \
+          client-secret-hash='$HASH' \
+          client-secret-plaintext='${random_password.authelia_immich_oidc_plaintext.result}'
+      "
+    EOT
+  }
+}
+
+# ---- Vault Push: Immich OIDC Client Secret ----
+
+resource "null_resource" "vault_immich_oidc" {
+  triggers = {
+    plaintext = random_password.authelia_immich_oidc_plaintext.result
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      set -e
+      VAULT_TOKEN=$(${local.vault_token_cmd})
+      kubectl exec ${var.vault_pod} -n ${var.vault_namespace} -- /bin/sh -c "
+        export VAULT_TOKEN='$VAULT_TOKEN'
+        vault kv put ${var.vault_kv_mount}/immich/oidc \
+          client-secret-plaintext='${random_password.authelia_immich_oidc_plaintext.result}'
+      "
+    EOT
+  }
+}
+
+output "immich_oidc_client_secret" {
+  value     = random_password.authelia_immich_oidc_plaintext.result
+  sensitive = true
 }

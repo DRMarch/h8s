@@ -140,6 +140,7 @@ Variables are in [`02-vault-secrets/variables.tf`](./02-vault-secrets/variables.
 ../tf output -raw searxng_secret_key
 ../tf output -raw searxng_metrics_password
 ../tf output -raw grimmory_oidc_client_secret
+../tf output -raw immich_oidc_client_secret
 ```
 
 Persist them after bootstrap if needed (the file is sensitive):
@@ -218,6 +219,8 @@ Read keys with `../tf output -json api_keys`. Each key is stored at `kubernetes-
 | `kubernetes-homelab/grimmory/oidc` | `client-secret-plaintext` | Grimmory |
 | `kubernetes-homelab/grimmory/mariadb` | `root-password`, `user-password` | Grimmory MariaDB |
 | `kubernetes-homelab/grimmory/admin-credentials` | `username`, `password` | Grimmory |
+| `kubernetes-homelab/authelia/immich-oidc` | `client-secret-hash`, `client-secret-plaintext` | Authelia + Immich |
+| `kubernetes-homelab/immich/oidc` | `client-secret-plaintext` | Immich |
 | `kubernetes-homelab/harbor/internal-secrets` | `secret`, `CSRF_KEY`, `secretKey`, `JOBSERVICE_SECRET`, `REGISTRY_HTTP_SECRET`, `REGISTRY_PASSWD`, `REGISTRY_HTPASSWD`, `tls.key`, `tls.crt` | Harbor |
 | `kubernetes-homelab/higress/api-keys/<consumer>` | `api-key` | Higress key-auth |
 | `kubernetes-homelab/longhorn/b2` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINTS` | Longhorn B2 backup target + Vault Raft snapshot export |

@@ -169,6 +169,7 @@ secret:
     authelia-mlflow-client-secret: {}
     authelia-openwebui-client-secret: {}
     authelia-grimmory-client-secret: {}
+    authelia-immich-client-secret: {}
 
 # ---------------------------------------------------------------------------
 # Authelia configuration. Rendered into the `authelia` ConfigMap by
@@ -176,6 +177,12 @@ secret:
 # previous raw configuration.yaml is documented inline below.
 # ---------------------------------------------------------------------------
 configMap:
+  # Immich role claim: admins get admin, all other users get user.
+  definitions:
+    user_attributes:
+      immich_role:
+        expression: '"admins" in groups ? "admin" : "user"'
+
   # Telemetry (Prometheus metrics) is configured here; the ServiceMonitor
   # is created by the chart from these settings.
   telemetry:
@@ -370,6 +377,14 @@ configMap:
           id_token: ['email', 'name', 'groups', 'preferred_username']
         grimmory:
           id_token: ['email', 'name', 'groups', 'preferred_username']
+        immich:
+          custom_claims:
+            immich_role:
+              attribute: 'immich_role'
+      scopes:
+        immich:
+          claims:
+            - 'immich_role'
       # Restrict OIDC issuance to the `admins` group only. The default
       # `deny` policy rejects every user that doesn't match a rule, so
       # the `guest` user (in `app-users`) is blocked at the authorization
@@ -545,6 +560,31 @@ configMap:
             - 'email'
             - 'groups'
             - 'offline_access'
+          grant_types:
+            - 'authorization_code'
+          response_types:
+            - 'code'
+          response_modes:
+            - 'query'
+        - client_id: 'immich'
+          client_secret:
+            path: /secrets/authelia-immich-client-secret/client-secret-hash
+          public: false
+          token_endpoint_auth_method: 'client_secret_post'
+          authorization_policy: 'restrict-to-admins'
+          claims_policy: 'immich'
+          require_pkce: true
+          pkce_challenge_method: 'S256'
+          redirect_uris:
+            - 'https://photos.drmarchent.com/auth/login'
+            - 'https://photos.drmarchent.com/user-settings'
+            - 'https://photos.drmarchent.com/api/oauth/mobile-redirect'
+          scopes:
+            - 'openid'
+            - 'profile'
+            - 'email'
+            - 'groups'
+            - 'immich'
           grant_types:
             - 'authorization_code'
           response_types:
