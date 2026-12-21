@@ -37,7 +37,7 @@ spec:
               type: RuntimeDefault
           initContainers:
             - name: snapshot
-              image: hashicorp/vault:2.0.4
+              image: hashicorp/vault:2.2.2
               imagePullPolicy: IfNotPresent
               command:
                 - /bin/sh
