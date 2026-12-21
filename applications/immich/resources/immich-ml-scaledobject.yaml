@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: immich-machine-learning
+  namespace: immich
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: immich-machine-learning
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  pollingInterval: 15
+  cooldownPeriod: 300
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-stack-kube-prom-prometheus.monitoring.svc.cluster.local:9090
+        query: 'sum(immich_queues_face_detection_active{namespace="immich"} or vector(0)) + sum(immich_queues_smart_search_active{namespace="immich"} or vector(0)) + sum(immich_queues_ocr_active{namespace="immich"} or vector(0))'
+        threshold: "1"

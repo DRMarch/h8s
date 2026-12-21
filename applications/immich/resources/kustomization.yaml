@@ -4,3 +4,4 @@ namespace: immich
 resources:
   - ./immich-pvcs.yaml
   - ./immich-oidc-externalsecret.yaml
+  - ./immich-ml-scaledobject.yaml

@@ -61,10 +61,10 @@ server:
           resources:
             requests:
               cpu: 250m
-              memory: 512Mi
+              memory: 1Gi
             limits:
-              cpu: "2"
-              memory: 2Gi
+              cpu: "1"
+              memory: 4Gi
   persistence:
     cache:
       enabled: true
@@ -78,7 +78,7 @@ server:
 machine-learning:
   controllers:
     main:
-      replicas: 1
+      replicas: null
       containers:
         main:
           env:
@@ -92,13 +92,14 @@ machine-learning:
               cpu: 500m
               memory: 1Gi
             limits:
-              cpu: "2"
+              cpu: "1"
               memory: 3Gi
   persistence:
     cache:
       enabled: true
-      type: persistentVolumeClaim
-      existingClaim: immich-ml-cache
+      type: emptyDir
+      globalMounts:
+        - path: /cache
     tmp:
       type: emptyDir
       globalMounts:

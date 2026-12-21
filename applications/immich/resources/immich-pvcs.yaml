@@ -27,18 +27,3 @@ spec:
   resources:
     requests:
       storage: 1Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: immich-ml-cache
-  namespace: immich
-  annotations:
-    argocd.argoproj.io/sync-options: Delete=false
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn-encrypted
-  resources:
-    requests:
-      storage: 10Gi
