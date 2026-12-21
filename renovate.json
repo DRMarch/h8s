@@ -180,6 +180,7 @@
             ],
             "matchPackageNames": [
                 "ghcr.io/rajsinghtech/garage-operator",
+                "ghcr.io/rajsinghtech/charts/garage-operator",
                 "garage-operator"
             ],
             "separateMajorMinor": false
