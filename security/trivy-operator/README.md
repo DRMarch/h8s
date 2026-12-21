@@ -10,7 +10,7 @@
 - `RbacAssessmentReport`: RBAC misconfigurations
 - `InfraAssessmentReport`: core components (etcd, apiserver, kubelet), collected by node-collector
 - `ClusterComplianceReport`: CIS benchmark, NSA hardening guidance and Pod Security Standards, refreshed every 6h
-- `SbomReport`: software bill of materials per image
+- `SbomReport`: software bill of materials per image (disabled to keep etcd/apiserver memory low)
 
 ## Configuration
 
@@ -45,6 +45,6 @@ kubectl get compliancereports
 ## Notes
 
 - Scan jobs are throttled for the N100 nodes: `scanJobsConcurrentLimit: 2`, `scanJobTimeout: 15m`, Trivy CPU capped at 250m.
-- Reports are stored in etcd and expire after 24h (`operator.scannerReportTTL`).
+- Reports are stored in etcd. Vulnerability, config-audit, exposed-secret, RBAC and infra reports expire after 24h (`operator.scannerReportTTL`); the TTL controller does not watch `SbomReport`, so those were accumulating (hundreds of MB) and SBOM generation is disabled (`operator.sbomGenerationEnabled: false`). Existing `SbomReport` objects are not deleted automatically after disabling it and must be pruned manually.
 - Private registry images are scanned using the workload's own `imagePullSecrets`, or cluster-wide via `operator.privateRegistryScanSecretsNames` in `helm/values.yaml`. Not configured yet since Harbor is unused.
 - Uninstalling the chart leaves the CRDs behind, and deleting the CRDs deletes all reports. See the [upstream docs](https://aquasecurity.github.io/trivy-operator/latest/getting-started/installation/helm/#uninstall).

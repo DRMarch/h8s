@@ -9,6 +9,10 @@ operator:
   # secrets, RBAC, infra assessment and cluster compliance (CIS, NSA, PSS).
   # Required by the CVE panel on the k8s-addons-trivy-operator dashboard.
   metricsVulnIdEnabled: true
+  # SBOM reports are very large (100-1000+ KB each; ~300 reports here) and the
+  # operator TTL controller never expires SbomReports, so they bloat etcd and
+  # the kube-apiserver watch cache. Vulnerability/config-audit reports are kept.
+  sbomGenerationEnabled: false
   scanJobsConcurrentLimit: 1
   scanJobTimeout: 15m
 
