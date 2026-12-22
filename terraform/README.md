@@ -158,28 +158,24 @@ kubectl exec -n vault vault-0 -- \
   vault kv get -format=json kubernetes-homelab/authelia/guest-password
 ```
 
-### Migrating secrets from kubernetes-secret-generator
+### Migrated secret-generator secrets
 
 The secrets previously generated in-cluster by `kubernetes-secret-generator`
 (CNPG role credentials, Harbor admin, Garage admin token, Grafana admin) are
 now stored in Vault and synced by ESO (`secret-generator-migration.tf`).
 
-On first apply, `scripts/vault-seed-or-push.sh` preserves existing values: if
-the Vault path is absent it copies the current Kubernetes Secret into Vault
-before ESO takes over. The `random_password` resources in that file are only a
-fallback for fresh clusters; their state values are not the authoritative
-values on a migrated cluster, so no outputs are exposed for them.
+Existing values were adopted into Vault during the migration. The push
+provisioners preserve any Vault path that already exists, so normal applies and
+resource replacements never overwrite the migrated values. The
+`random_password` resources in that file are only a fallback for a fresh
+cluster (or after deliberately deleting a Vault path); on a migrated cluster
+their state values are not the authoritative values, so no outputs are exposed
+for them.
 
-Order of operations for the migration:
-
-1. Run `../tf apply` in `terraform/02-vault-secrets` while the current
-   Kubernetes Secrets still exist. This seeds Vault with the existing values.
-2. Verify the new Vault paths exist (for example
-   `kubectl exec -n vault vault-0 -- vault kv get kubernetes-homelab/harbor/admin-credentials`).
-3. Let ArgoCD sync the updated manifests (Secret manifests replaced by
-   `ExternalSecret`s). ESO reconciles the same values back into Kubernetes.
-4. After all consumers are healthy and ESO-owned, remove the
-   `secret-generator` ArgoCD application and `security/secret-generator/`.
+`kubernetes-secret-generator` and `security/secret-generator/` have been
+removed. Migration order for reference: apply Terraform while the old Secrets
+still exist, verify the Vault paths, let ArgoCD replace the Secrets with
+`ExternalSecret`s, then remove secret-generator.
 
 ### Recovering a missing Vault secret
 

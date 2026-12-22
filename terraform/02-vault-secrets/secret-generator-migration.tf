@@ -5,12 +5,11 @@
 # `secret-generator.v1.mittwald.de/autogenerate` annotations. Their values
 # are now stored in Vault and synced into Kubernetes by ExternalSecrets.
 #
-# Existing values are preserved on the first apply: the push script
-# (scripts/vault-seed-or-push.sh) copies the live Kubernetes Secret into
-# Vault when the Vault path does not exist yet, instead of overwriting it
-# with a freshly generated value. The random_password resources below are
-# only used as the fallback for a fresh cluster (or after deliberately
-# deleting the Vault path and replacing the resources).
+# Existing values were adopted into Vault during the migration. The push
+# provisioners below preserve any Vault path that already exists, so normal
+# applies and resource replacements never overwrite the migrated values.
+# The random_password resources are only used as fallbacks if the Vault path
+# is deliberately deleted on a fresh cluster.
 #
 # IMPORTANT: do not add outputs for these random_password resources. On a
 # migrated cluster the value in Terraform state is only the unused fallback;
@@ -18,7 +17,26 @@
 # ============================================================
 
 locals {
-  secret_generator_script = "${abspath(path.module)}/scripts/vault-seed-or-push.sh"
+  vault_push_or_preserve = <<-EOT
+    set -eu
+    export VAULT_TOKEN="$(${local.vault_token_cmd})"
+    if kubectl exec "$VAULT_POD" -n "$VAULT_NAMESPACE" -- \
+        /bin/sh -c 'export VAULT_TOKEN="$1"; vault kv get "$2"' \
+        /bin/sh "$VAULT_TOKEN" "${var.vault_kv_mount}/$VAULT_PATH" >/dev/null 2>&1; then
+      echo "Vault path ${var.vault_kv_mount}/$VAULT_PATH already exists; preserving."
+      exit 0
+    fi
+    TMP_JSON="$(mktemp)"
+    trap 'rm -f "$TMP_JSON"' EXIT
+    printf '%s' "$FALLBACK_JSON" | jq -e 'type == "object" and length > 0' >/dev/null
+    printf '%s' "$FALLBACK_JSON" > "$TMP_JSON"
+    remote_file="/tmp/vault-seed-$$.json"
+    kubectl exec -i "$VAULT_POD" -n "$VAULT_NAMESPACE" -- \
+      /bin/sh -c 'cat > "$1"' /bin/sh "$remote_file" < "$TMP_JSON"
+    kubectl exec "$VAULT_POD" -n "$VAULT_NAMESPACE" -- \
+      /bin/sh -c 'export VAULT_TOKEN="$1"; vault kv put "$2" @"$3"; rm -f "$3"' \
+      /bin/sh "$VAULT_TOKEN" "${var.vault_kv_mount}/$VAULT_PATH" "$remote_file"
+  EOT
 }
 
 # ---- CNPG role credentials ----
@@ -71,19 +89,13 @@ resource "null_resource" "vault_cnpg_default_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "cnpg/default-credentials"
-      K8S_NAMESPACE   = "cloudnative-pg"
-      K8S_SECRET      = "pg-default-credentials"
       FALLBACK_JSON = jsonencode({
         username = "admin"
         password = random_password.cnpg_default_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -99,19 +111,13 @@ resource "null_resource" "vault_cnpg_openwebui_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "cnpg/openwebui-user-credentials"
-      K8S_NAMESPACE   = "open-webui"
-      K8S_SECRET      = "cnpg-openwebui-user-credentials"
       FALLBACK_JSON = jsonencode({
         username = "openwebui"
         password = random_password.cnpg_openwebui_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -127,19 +133,13 @@ resource "null_resource" "vault_cnpg_mlflow_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "cnpg/mlflow-user-credentials"
-      K8S_NAMESPACE   = "mlflow"
-      K8S_SECRET      = "cnpg-mlflow-user-credentials"
       FALLBACK_JSON = jsonencode({
         username = "mlflow"
         password = random_password.cnpg_mlflow_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -155,19 +155,13 @@ resource "null_resource" "vault_cnpg_endurain_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "cnpg/endurain-user-credentials"
-      K8S_NAMESPACE   = "endurain"
-      K8S_SECRET      = "cnpg-endurain-user-credentials"
       FALLBACK_JSON = jsonencode({
         username = "endurain"
         password = random_password.cnpg_endurain_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -183,19 +177,13 @@ resource "null_resource" "vault_cnpg_harbor_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "cnpg/harbor-user-credentials"
-      K8S_NAMESPACE   = "harbor"
-      K8S_SECRET      = "cnpg-harbor-user-credentials"
       FALLBACK_JSON = jsonencode({
         username = "harbor"
         password = random_password.cnpg_harbor_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -211,19 +199,13 @@ resource "null_resource" "vault_cnpg_immich_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "cnpg/immich-user-credentials"
-      K8S_NAMESPACE   = "immich"
-      K8S_SECRET      = "cnpg-immich-user-credentials"
       FALLBACK_JSON = jsonencode({
         username = "immich"
         password = random_password.cnpg_immich_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -247,19 +229,13 @@ resource "null_resource" "vault_harbor_admin_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "harbor/admin-credentials"
-      K8S_NAMESPACE   = "harbor"
-      K8S_SECRET      = "harbor-admin-credentials"
       FALLBACK_JSON = jsonencode({
         HARBOR_ADMIN_USERNAME = "admin"
         HARBOR_ADMIN_PASSWORD = random_password.harbor_admin_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -283,18 +259,12 @@ resource "null_resource" "vault_garage_admin_token" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "garage/admin-token"
-      K8S_NAMESPACE   = "garage"
-      K8S_SECRET      = "garage-admin-token"
       FALLBACK_JSON = jsonencode({
         "admin-token" = random_password.garage_admin_token.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
 
@@ -318,18 +288,12 @@ resource "null_resource" "vault_grafana_admin_credentials" {
       VAULT_NAMESPACE = var.vault_namespace
       VAULT_KV_MOUNT  = var.vault_kv_mount
       VAULT_PATH      = "grafana/admin-credentials"
-      K8S_NAMESPACE   = "monitoring"
-      K8S_SECRET      = "grafana-admin-credentials"
       FALLBACK_JSON = jsonencode({
         GF_SECURITY_ADMIN_USER     = "admin"
         GF_SECURITY_ADMIN_PASSWORD = random_password.grafana_admin_password.result
       })
     }
 
-    command = <<-EOT
-      set -eu
-      export VAULT_TOKEN="$(${local.vault_token_cmd})"
-      bash '${local.secret_generator_script}'
-    EOT
+    command = local.vault_push_or_preserve
   }
 }
