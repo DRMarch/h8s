@@ -7,7 +7,7 @@ metadata:
     renovate-operator.mogenius.com/display-name: "h8s homelab"
 spec:
   schedule: "0 */6 * * *"
-  image: renovate/renovate:45.45.2
+  image: renovate/renovate:45.48.4
   secretRef: renovate-secret
   extraEnv:
     - name: LOG_LEVEL
