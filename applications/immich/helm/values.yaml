@@ -63,7 +63,7 @@ server:
               cpu: 250m
               memory: 1Gi
             limits:
-              cpu: "1"
+              cpu: "2"
               memory: 4Gi
   persistence:
     cache:
@@ -79,6 +79,25 @@ machine-learning:
   controllers:
     main:
       replicas: null
+      pod:
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values:
+                        - node03
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values:
+                        - node02
+                        - node01
       containers:
         main:
           env:

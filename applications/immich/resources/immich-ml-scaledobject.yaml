@@ -9,7 +9,7 @@ spec:
     kind: Deployment
     name: immich-machine-learning
   minReplicaCount: 1
-  maxReplicaCount: 3
+  maxReplicaCount: 4
   pollingInterval: 15
   cooldownPeriod: 300
   triggers:
