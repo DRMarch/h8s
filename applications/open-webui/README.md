@@ -8,7 +8,7 @@
 |---|---|
 | **Model backend** | Higress gateway via the shared `higress-internal` Service (`http://higress-internal.higress-system.svc.cluster.local/v1`), `open-webui` API key |
 | **Auth** | OIDC via Authelia, admins only (Authelia `restrict-to-admins` policy + role mapping from `admins` group) |
-| **Database** | PostgreSQL via CloudNative-PG (`cnpg-openwebui`), credentials via secret-generator |
+| **Database** | PostgreSQL via CloudNative-PG (`cnpg-openwebui`), credentials via ESO from Vault |
 | **Workload** | Chart-default StatefulSet, 1 replica (Chroma is not multi-replica safe) |
 | **Chart** | [open-webui/helm-charts](https://github.com/open-webui/helm-charts) (`https://helm.openwebui.com`) |
 | **Image** | `ghcr.io/open-webui/open-webui` (pinned, Renovate-managed) |

@@ -158,6 +158,29 @@ kubectl exec -n vault vault-0 -- \
   vault kv get -format=json kubernetes-homelab/authelia/guest-password
 ```
 
+### Migrating secrets from kubernetes-secret-generator
+
+The secrets previously generated in-cluster by `kubernetes-secret-generator`
+(CNPG role credentials, Harbor admin, Garage admin token, Grafana admin) are
+now stored in Vault and synced by ESO (`secret-generator-migration.tf`).
+
+On first apply, `scripts/vault-seed-or-push.sh` preserves existing values: if
+the Vault path is absent it copies the current Kubernetes Secret into Vault
+before ESO takes over. The `random_password` resources in that file are only a
+fallback for fresh clusters; their state values are not the authoritative
+values on a migrated cluster, so no outputs are exposed for them.
+
+Order of operations for the migration:
+
+1. Run `../tf apply` in `terraform/02-vault-secrets` while the current
+   Kubernetes Secrets still exist. This seeds Vault with the existing values.
+2. Verify the new Vault paths exist (for example
+   `kubectl exec -n vault vault-0 -- vault kv get kubernetes-homelab/harbor/admin-credentials`).
+3. Let ArgoCD sync the updated manifests (Secret manifests replaced by
+   `ExternalSecret`s). ESO reconciles the same values back into Kubernetes.
+4. After all consumers are healthy and ESO-owned, remove the
+   `secret-generator` ArgoCD application and `security/secret-generator/`.
+
 ### Recovering a missing Vault secret
 
 `null_resource` provisioners only run on create/replace. Re-run the affected resource:
@@ -206,6 +229,15 @@ Read keys with `../tf output -json api_keys`. Each key is stored at `kubernetes-
 | `kubernetes-homelab/openwebui/secret-key` | `secret-key` | Open WebUI |
 | `kubernetes-homelab/garage/mlflow-garage-credentials` | `access-key-id`, `secret-access-key` | Garage + MLflow |
 | `kubernetes-homelab/cnpg/authelia-user-credentials` | `username`, `password` | CNPG + Authelia |
+| `kubernetes-homelab/cnpg/default-credentials` | `username`, `password` | CNPG default cluster |
+| `kubernetes-homelab/cnpg/openwebui-user-credentials` | `username`, `password` | CNPG + Open WebUI |
+| `kubernetes-homelab/cnpg/mlflow-user-credentials` | `username`, `password` | CNPG + MLflow |
+| `kubernetes-homelab/cnpg/endurain-user-credentials` | `username`, `password` | CNPG + Endurain |
+| `kubernetes-homelab/cnpg/harbor-user-credentials` | `username`, `password` | CNPG + Harbor |
+| `kubernetes-homelab/cnpg/immich-user-credentials` | `username`, `password` | CNPG + Immich |
+| `kubernetes-homelab/harbor/admin-credentials` | `HARBOR_ADMIN_USERNAME`, `HARBOR_ADMIN_PASSWORD` | Harbor admin |
+| `kubernetes-homelab/garage/admin-token` | `admin-token` | Garage admin API |
+| `kubernetes-homelab/grafana/admin-credentials` | `GF_SECURITY_ADMIN_USER`, `GF_SECURITY_ADMIN_PASSWORD` | Grafana admin |
 | `kubernetes-homelab/endurain/fernet-key` | `fernet_key` | Endurain |
 | `kubernetes-homelab/endurain/secret-key` | `secret_key` | Endurain |
 | `kubernetes-homelab/endurain/admin-credentials` | `username`, `password` | Endurain |

@@ -8,9 +8,9 @@ default cluster).
 
 Each consumer gets a directory under `resources/clusters/<name>/` containing a
 `Cluster`, an application `Database`, a `PodMonitor`, and its credentials
-Secret. App-role passwords are generated in-cluster by `kubernetes-secret-generator`
-(annotated `Secret` manifests) except Authelia, whose credentials are managed
-by ESO from Vault (`kubernetes-homelab/cnpg/authelia-user-credentials`).
+Secret. App-role passwords are stored in Vault and synced into Kubernetes by
+ESO (`kubernetes-homelab/cnpg/<name>-user-credentials`), including Authelia
+(`kubernetes-homelab/cnpg/authelia-user-credentials`).
 
 ## Resources
 
