@@ -5,6 +5,9 @@ metadata:
   namespace: immich
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
+  labels:
+    recurring-job.longhorn.io/source: enabled
+    recurring-job-group.longhorn.io/encrypted-backup: enabled
 spec:
   accessModes:
     - ReadWriteOnce

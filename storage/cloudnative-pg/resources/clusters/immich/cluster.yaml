@@ -7,6 +7,10 @@ spec:
   description: Postgres cluster for Immich
   imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
   instances: 1
+  inheritedMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/encrypted-backup: enabled
   storage:
     size: 16Gi
     storageClass: longhorn-encrypted

@@ -15,7 +15,7 @@ Backups are opt-in per PVC through two labels:
 - `recurring-job.longhorn.io/source: enabled`
 - `recurring-job-group.longhorn.io/encrypted-backup: enabled`
 
-The 14 backup-scope volumes carry those labels. Other volumes are still encrypted at rest but stay outside the `encrypted-backup` group.
+The 16 backup-scope volumes carry those labels. Other volumes are still encrypted at rest but stay outside the `encrypted-backup` group.
 
 ## Resources
 
@@ -62,7 +62,7 @@ This is the manual restore procedure used for a full cluster rebuild or a single
 1. Rebuild the base cluster per [SETUP.md](../../SETUP.md), install Cilium and ArgoCD, and deploy the platform pieces (Longhorn, CNPG operator, Vault, ESO) **without allowing stateful workload Applications to sync yet**. Otherwise their PVCs will be created empty before restore.
 2. Recreate `longhorn-crypto` from escrow (for example `terraform/00-longhorn-crypto` with the original `BOOTSTRAP_LONGHORN_LUKS_KEY`).
 3. Create `longhorn-b2` from the escrowed B2 key until Vault/ESO is available. The bucket target is configured by `values.yaml`; wait for `BackupTarget/default` to become available and for `backupvolumes.longhorn.io` / `backups.longhorn.io` to sync from B2.
-4. Choose the backup point for each of the 14 backup-scope volumes. Normally use the latest Completed backup; for corruption, choose the newest backup before the bad point within the 30-day window.
+4. Choose the backup point for each of the 16 backup-scope volumes. Normally use the latest Completed backup; for corruption, choose the newest backup before the bad point within the 30-day window.
 5. For each volume, restore it in the Longhorn UI:
 
    ```bash
@@ -95,7 +95,7 @@ This is the manual restore procedure used for a full cluster rebuild or a single
 8. Resume ArgoCD syncs for the applications, verify their data, and confirm each restored PVC has both backup labels so it rejoins the `encrypted-backup` group. Verify the next `daily-backup` run succeeds.
 9. Vault can be restored via its Longhorn volume and unsealed with 3 of the 5 original unseal keys. The independent age-encrypted Raft snapshot path is documented in [security/vault/README.md](../../security/vault/README.md#raft-backups).
 
-Volumes outside the backup scope (Harbor, Garage, monitoring, CoreDNS blocklist, model-watch, github-release-monitor) are intentionally not restored from B2; GitOps recreates them fresh and encrypted.
+Volumes outside the backup scope (Harbor, Garage, monitoring, CoreDNS blocklist, model-watch, github-release-monitor, Immich server cache) are intentionally not restored from B2; GitOps recreates them fresh and encrypted.
 
 ## Inspecting a PVC
 
