@@ -31,7 +31,7 @@ spec:
             capabilities:
               drop:
                 - "ALL"
-          image: ghcr.io/endurain-project/endurain:v0.22.3
+          image: ghcr.io/endurain-project/endurain:v0.22.4
           ports:
             - containerPort: 8080
           readinessProbe:
