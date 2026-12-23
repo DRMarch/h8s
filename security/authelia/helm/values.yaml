@@ -1,7 +1,7 @@
 # https://raw.githubusercontent.com/authelia/chartrepo/refs/tags/authelia-0.11.23/charts/authelia/values.yaml
 #
 # Authelia Helm chart values for the h8s cluster.
-# Replaces Authentik as the SSO / forward-auth provider.
+# SSO / forward-auth provider for the cluster.
 #
 # All Authelia configuration (server, session, storage, access_control,
 # OIDC, etc.) is expressed as structured values under configMap.* below and

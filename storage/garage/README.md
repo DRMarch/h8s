@@ -19,40 +19,35 @@ This deployment consists of two main components:
 
 ### Operator
 
-The `operator/` directory contains the Garage Operator Helm chart configuration. The operator is a Kubernetes controller that manages Garage cluster deployments and resources declaratively. It automates cluster provisioning, configuration, and updates.
+The `operator/` directory contains the Garage Operator Helm values. The operator is a Kubernetes controller that manages Garage cluster deployments and resources declaratively. It automates cluster provisioning, configuration, and updates.
 
-- **Chart**: `ghcr.io/rajsinghtech/garage-operator`
+- **Chart**: `garage-operator` from `ghcr.io/rajsinghtech/charts` (v0.10.0)
 - **Documentation**: [garage-operator GitHub](https://github.com/rajsinghtech/garage-operator)
 
 ### Resources
 
 The `resources/` directory contains the actual Garage cluster configuration:
 
-- **`cluster.yaml`**: Defines the Garage cluster topology and configuration
-- **`admin-token.yaml`** & **`admin-key.yaml`**: Administrative credentials for cluster access
-- **`buckets/`**: Bucket definitions (default bucket included)
+- **`cluster.yaml`**: Defines the `GarageCluster` topology and configuration
+- **`admin-token.yaml`**: `ExternalSecret` that syncs the admin token from Vault (`kubernetes-homelab/garage/admin-token`)
+- **`admin-key.yaml`**: `GarageKey` granting the admin key full bucket permissions
+- **`buckets/default/`**: Default bucket (`GarageBucket`) and key (`GarageKey`)
+- **`buckets/mlflow/`**: MLflow bucket, imported key, and its credentials `ExternalSecret`
 
 ## Deployment
 
-### Installation
+Managed by ArgoCD:
 
-1. **Install the Garage Operator first** (handled by ArgoCD bootstrap):
-   ```bash
-   # This is typically deployed via the ArgoCD bootstrap process
-   # Reference: ci-cd/argo-cd/applications/bootstrap/garage-operator-helm.yaml
-   ```
+1. **Operator** — `garage-operator-helm` (`ci-cd/argo-cd/applications/bootstrap/garage-operator-helm.yaml`, sync-wave `-5`) using `storage/garage/operator/values.yaml`.
+2. **Resources** — `garage-resources` (`ci-cd/argo-cd/applications/bootstrap/garage-resources.yaml`, sync-wave `-4`) rendering `storage/garage/resources`.
 
-2. **Apply the Garage cluster and resources**:
-   ```bash
-   kubectl apply -k storage/garage/resources
-   ```
+Verify:
 
-3. **Verify deployment**:
-   ```bash
-   kubectl get garage -n garage
-   kubectl get pods -n garage
-   kubectl logs -n garage -l app.kubernetes.io/name=garage --tail=50
-   ```
+```bash
+kubectl get garage -n garage
+kubectl get pods -n garage
+kubectl logs -n garage -l app.kubernetes.io/name=garage --tail=50
+```
 
 ## Usage
 
@@ -62,8 +57,8 @@ Get the AWS credentials for accessing the S3 endpoint:
 
 ```bash
 export AWS_DEFAULT_REGION="eu-west-2"
-export AWS_ACCESS_KEY_ID=$(kubectl get secret default-bucket-key -n garage -o jsonpath='{.data.access-key-id}' | base64 -d)
-export AWS_SECRET_ACCESS_KEY=$(kubectl get secret default-bucket-key -n garage -o jsonpath='{.data.secret-access-key}' | base64 -d)
+export AWS_ACCESS_KEY_ID=$(kubectl get secret default-key -n garage -o jsonpath='{.data.access-key-id}' | base64 -d)
+export AWS_SECRET_ACCESS_KEY=$(kubectl get secret default-key -n garage -o jsonpath='{.data.secret-access-key}' | base64 -d)
 
 ```
 

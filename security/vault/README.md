@@ -2,12 +2,15 @@
 
 ## Helm
 
-### Deployment Manual
+Vault is deployed by the `vault-helm` ArgoCD Application (sync-wave `-400`, chart `hashicorp/vault` `0.35.0`, values in `security/vault/helm/values.yaml`).
+
+### Deployment Manual (bootstrap/reference only)
+
 ```bash
 helm repo add hashicorp https://helm.releases.hashicorp.com
 
 helm install vault hashicorp/vault \
-  --version 0.30.0 \
+  --version 0.35.0 \
   --namespace vault \
   --create-namespace \
   --values helm/values.yaml
@@ -35,13 +38,15 @@ kubectl -n vault exec vault-0 -- vault operator unseal
 
 ## Resources
 
-### Deployment Manual
+`security/vault/resources/` is managed by the `vault-resources` ArgoCD Application (sync-wave `-399`).
+
+### Deployment Manual (bootstrap/reference only)
 
 ```bash
 kubectl apply -k security/vault/resources
 ```
 
-The resources include the `vault-raft-backup` CronJob, its `vault-snapshot` ServiceAccount, the `vault-backup-config` ConfigMap, and the `vault-backup-b2` ExternalSecret. The B2 bucket name is configured in `vault-backup-config.yaml`; the public age recipient used to encrypt snapshots is also stored there.
+The resources include the `vault-raft-backup` CronJob, `vault-snapshot` ServiceAccount, `vault-backup-config` ConfigMap, `vault-backup-b2` ExternalSecret, and `vault-sa-tokenreview-binding` ClusterRoleBinding for Kubernetes auth token reviews. The B2 bucket name and public `age` recipient are in `vault-backup-config.yaml`.
 
 ## First Time Installation
 

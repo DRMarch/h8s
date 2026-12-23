@@ -2,6 +2,8 @@
 
 [Cloudflared Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) creates a secure, encrypted connection from Cloudflare's edge to your cluster, allowing you to expose services without opening firewall ports or managing complex networking.
 
+Manifests in `networking/cloudflared/` are managed by the `cloudflared-tunnel` ArgoCD Application (`ci-cd/argo-cd/applications/bootstrap/cloudflared-tunnel.yaml`, namespace `cloudflare`). The manual apply below is for initial bootstrap or recovery only.
+
 ## Setup
 
 1. **Create a Tunnel**:
@@ -27,14 +29,15 @@
    vault kv put kubernetes-homelab/cloudflare/tunnel private-key="$CLOUDFLARE_TUNNEL_TOKEN"
    ```
 
-3. **Deploy**: Apply the manifests to your cluster:
+3. **Deploy**: After bootstrap ArgoCD reconciles the manifests. For manual bootstrap:
    ```bash
-   kubectl apply -k networking/cloudflared
+   kubectl create namespace cloudflare --dry-run=client -o yaml | kubectl apply -f -
+   kubectl apply -n cloudflare -k networking/cloudflared
    ```
 
 ## Resources
 
-- **deployment.yaml**: DaemonSet that runs cloudflared on every node with metrics exposed on port 2000
-- **service.yaml**: Headless Service exposing the metrics endpoint
-- **service-monitor.yaml**: ServiceMonitor for Prometheus scraping cloudflared tunnel metrics
-- **token-secret.yaml**: ExternalSecret that pulls the token from Vault
+- **deployment.yaml**: DaemonSet running cloudflared on every node with metrics on port 2000
+- **service.yaml**: Headless Service exposing metrics
+- **service-monitor.yaml**: ServiceMonitor for Prometheus scraping
+- **token-secret.yaml**: ExternalSecret pulling the token from Vault

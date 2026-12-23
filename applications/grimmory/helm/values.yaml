@@ -1,4 +1,4 @@
-# https://github.com/grimmory-tools/grimmory/blob/v3.5.0/deploy/helm/grimmory/values.yaml
+# https://github.com/grimmory-tools/grimmory/blob/v3.7.0/deploy/helm/grimmory/values.yaml
 image:
   repository: ghcr.io/grimmory-tools/grimmory
   pullPolicy: IfNotPresent

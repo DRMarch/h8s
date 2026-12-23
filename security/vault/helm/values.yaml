@@ -1,4 +1,4 @@
-# https://raw.githubusercontent.com/hashicorp/vault-helm/refs/tags/v0.32.0/values.yaml
+# https://raw.githubusercontent.com/hashicorp/vault-helm/refs/tags/v0.35.0/values.yaml
 
 server:
   # Single-node Raft (integrated storage) deployment. Scale replicas later for
