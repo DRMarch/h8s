@@ -89,7 +89,7 @@ extraEnvVars:
   - name: WEBUI_SESSION_COOKIE_SAME_SITE
     value: "lax"
   - name: JWT_EXPIRES_IN
-    value: "12h"
+    value: "7d"
   - name: CORS_ALLOW_ORIGIN
     value: "https://chat.drmarchent.com"
   - name: FORWARDED_ALLOW_IPS
