@@ -60,18 +60,6 @@ spec:
           - name: harbor-homelab-local-tls
             namespace: harbor
     - protocol: HTTPS
-      name: home-lan-hello-world
-      hostname: helloworld.${kubernetes_domain}
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: All
-      tls:
-        mode: Terminate
-        certificateRefs:
-          - name: hello-world-homelab-local-tls
-            namespace: hello-world
-    - protocol: HTTPS
       name: home-lan-longhorn
       hostname: longhorn.${kubernetes_domain}
       port: 443

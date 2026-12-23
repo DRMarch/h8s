@@ -22,7 +22,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - `security/{authelia,vault,external-secrets,trivy-operator}/` — SSO, secrets, secret sync, security scanning
 - `storage/{longhorn,cloudnative-pg,garage,harbor,dragonfly}/` — Persistence
 - `monitoring/{prometheus-stack,grafana,keda}/` — Observability and KEDA autoscaling
-- `applications/{bytestash,endurain,excalidraw,github-release-monitor,grimmory,hello-world,immich,memory-service,mlflow,model-watch,open-webui,searxng}/` — Workloads
+- `applications/{bytestash,endurain,excalidraw,github-release-monitor,grimmory,immich,memory-service,mlflow,model-watch,open-webui,searxng}/` — Workloads
 - `terraform/{00-longhorn-crypto,01-templates,02-vault-secrets,03-higress-api-keys}/` — Longhorn bootstrap secret, templating + secret generation
 
 ## Code Conventions
@@ -52,7 +52,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 
 ### ✅ Good
 
-- ArgoCD Application: `ci-cd/argo-cd/applications/bootstrap/hello-world.yaml` — uses finalizer, correct repo URL, sync options, and `CreateNamespace=true`.
+- ArgoCD Application: `ci-cd/argo-cd/applications/bootstrap/excalidraw.yaml` — uses finalizer, correct repo URL, sync options, and `CreateNamespace=true`.
 - ExternalSecret: `security/authelia/helm/resources/encryption-key-externalsecret.yaml` — pulls a secret from Vault into K8s, no plaintext in Git.
 
 ### ❌ Bad

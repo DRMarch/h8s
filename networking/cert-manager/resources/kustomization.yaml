@@ -11,7 +11,6 @@ resources:
   - ./certificates/harbor-homelab-local.yaml
   - ./certificates/authelia-homelab-local.yaml
   - ./certificates/endurain-homelab-local.yaml
-  - ./certificates/hello-world-homelab-local.yaml
   - ./certificates/renovate-homelab-local.yaml
   - ./certificates/hubble-homelab-local.yaml
   - ./certificates/excalidraw-homelab-local.yaml

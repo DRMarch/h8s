@@ -48,7 +48,7 @@ pod:
   # Init container reads the pre-hashed admin and guest passwords from
   # their respective Secrets and writes the users database. The
   # guest user is restricted to forward-auth-protected services
-  # (helloworld, excalidraw, etc.) and is denied at the OIDC handshake
+  # (excalidraw, etc.) and is denied at the OIDC handshake
   # by the `authorization_policies` block below.
   initContainers:
     - name: generate-users-db
@@ -390,7 +390,7 @@ configMap:
       # the `guest` user (in `app-users`) is blocked at the authorization
       # endpoint and cannot complete an OIDC login to Grafana or Endurain.
       # Both clients below reference this policy by name. Forward-auth
-      # access to helloworld/excalidraw is unaffected (it uses
+      # access to excalidraw is unaffected (it uses
       # access_control.rules, not this OIDC policy).
       # https://www.authelia.com/configuration/identity-providers/openid-connect/clients/#authorization_policy
       authorization_policies:
