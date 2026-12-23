@@ -1,19 +1,16 @@
 # ============================================================
-# Migrated from kubernetes-secret-generator to Vault + ESO
+# Generated application credentials
 # ============================================================
-# These 9 secrets previously carried
-# `secret-generator.v1.mittwald.de/autogenerate` annotations. Their values
-# are now stored in Vault and synced into Kubernetes by ExternalSecrets.
+# Random credential generators for CNPG role credentials, Harbor admin,
+# Garage admin token, and Grafana admin credentials. Values are stored in
+# Vault and synced into Kubernetes by ExternalSecrets.
 #
-# Existing values were adopted into Vault during the migration. The push
-# provisioners below preserve any Vault path that already exists, so normal
-# applies and resource replacements never overwrite the migrated values.
-# The random_password resources are only used as fallbacks if the Vault path
-# is deliberately deleted on a fresh cluster.
+# The push provisioners preserve any existing Vault path. The
+# random_password resources are fallbacks used only when a Vault path does
+# not exist yet (fresh cluster or deliberately deleted path).
 #
-# IMPORTANT: do not add outputs for these random_password resources. On a
-# migrated cluster the value in Terraform state is only the unused fallback;
-# the authoritative value lives in Vault / the ESO-managed Kubernetes Secret.
+# Do not add outputs for these random_password resources: the authoritative
+# values live in Vault / the ESO-managed Kubernetes Secrets.
 # ============================================================
 
 locals {

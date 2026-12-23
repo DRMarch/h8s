@@ -9,7 +9,7 @@ Four independent OpenTofu workspaces:
 | Vault secrets | `02-vault-secrets/` | Generates secrets and pushes them to Vault (bootstrap) |
 | Higress API keys | `03-higress-api-keys/` | Generates Higress `key-auth` keys, pushes to Vault, renders manifests |
 
-Run commands through [`tf`](./tf):
+Run commands through [`tf`](./tf) (or `task tf WS=<workspace> ARGS='<args>'`):
 
 ```bash
 cd terraform/<workspace>
@@ -18,7 +18,7 @@ cd terraform/<workspace>
 ../tf apply
 ```
 
-The wrapper decrypts `terraform/secrets.env.age` in memory, exports only `TF_VAR_*` entries, and runs OpenTofu. For the `00-longhorn-crypto` workspace only, it also maps `BOOTSTRAP_LONGHORN_LUKS_KEY` to `TF_VAR_longhorn_luks_key`. It rejects legacy plaintext `*.auto.tfvars` files; each workspace's `encryption.tf` enforces state/plan encryption.
+The wrapper decrypts `terraform/secrets.env.age` in memory, exports `TF_VAR_*` entries (plus `B2_TFSTATE_*` as `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` for the S3 backend), and runs OpenTofu. For `00-longhorn-crypto` only, it also maps `BOOTSTRAP_LONGHORN_LUKS_KEY` to `TF_VAR_longhorn_luks_key`. It rejects legacy plaintext `*.auto.tfvars` files; each workspace's `encryption.tf` enforces state/plan encryption.
 
 Templates only render Vault path references. Secret generation only writes to Vault. ESO pulls the resulting values into Kubernetes.
 
@@ -41,7 +41,13 @@ rm terraform/secrets.env
 age --decrypt terraform/secrets.env.age >/dev/null
 ```
 
-Edit later:
+Edit and upload:
+
+```bash
+task secrets:edit
+```
+
+Or manually:
 
 ```bash
 age --decrypt terraform/secrets.env.age > terraform/secrets.env
@@ -55,6 +61,23 @@ rm terraform/secrets.env
 `secrets.env.age` and `secrets.env` are gitignored. Back up the encrypted file and passphrase separately. Never put the encrypted file in an OpenTofu auto-load path (`*.auto.tfvars*`).
 
 OpenTofu has no native age support, so the small `tf` wrapper remains the decrypt-and-inject step.
+
+### B2 secrets backup
+
+`secrets.env.age` is uploaded as `bootstrap/secrets.env.age` in the private B2 bucket `h8s-tfstate` (keep bucket version history enabled).
+
+```bash
+task secrets:push   # upload current encrypted file
+task secrets:pull   # fetch latest from B2 (fresh machine; prompts if B2_TFSTATE_* unset)
+```
+
+`push`/`edit` read `B2_TFSTATE_ACCESS_KEY_ID` / `B2_TFSTATE_SECRET_ACCESS_KEY` from `secrets.env.age`; `pull` reads them from the environment or prompts. Escrow the age passphrase, state encryption passphrase, and B2 application key separately from B2 and the machine.
+
+## Remote state
+
+All workspaces use the S3 backend against the private B2 bucket `h8s-tfstate` (`eu-central-003`), with state at `<workspace>/terraform.tfstate`. Shared backend settings live in [`backend.hcl`](./backend.hcl) and are passed by `tf` on `init`; each workspace's `backend.tf` only sets its key. The bucket needs version history and a bucket-scoped read/write/list key stored in `secrets.env.age` as `B2_TFSTATE_ACCESS_KEY_ID` / `B2_TFSTATE_SECRET_ACCESS_KEY`.
+
+State remains encrypted by `encryption.tf`. B2 does not support S3 conditional writes, so `use_lockfile` cannot be used; run only one `plan`/`apply` at a time.
 
 ## State and plan encryption
 
@@ -157,25 +180,6 @@ If state is gone but Vault still has the value:
 kubectl exec -n vault vault-0 -- \
   vault kv get -format=json kubernetes-homelab/authelia/guest-password
 ```
-
-### Migrated secret-generator secrets
-
-The secrets previously generated in-cluster by `kubernetes-secret-generator`
-(CNPG role credentials, Harbor admin, Garage admin token, Grafana admin) are
-now stored in Vault and synced by ESO (`secret-generator-migration.tf`).
-
-Existing values were adopted into Vault during the migration. The push
-provisioners preserve any Vault path that already exists, so normal applies and
-resource replacements never overwrite the migrated values. The
-`random_password` resources in that file are only a fallback for a fresh
-cluster (or after deliberately deleting a Vault path); on a migrated cluster
-their state values are not the authoritative values, so no outputs are exposed
-for them.
-
-`kubernetes-secret-generator` and `security/secret-generator/` have been
-removed. Migration order for reference: apply Terraform while the old Secrets
-still exist, verify the Vault paths, let ArgoCD replace the Secrets with
-`ExternalSecret`s, then remove secret-generator.
 
 ### Recovering a missing Vault secret
 

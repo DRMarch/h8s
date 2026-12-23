@@ -1,5 +1,7 @@
+# Common S3 backend settings are in ../backend.hcl, passed by ../tf on `init`.
+# B2 lacks S3 conditional writes; run only one plan/apply at a time.
 terraform {
-  backend "local" {
-    path = "terraform.tfstate"
+  backend "s3" {
+    key = "00-longhorn-crypto/terraform.tfstate"
   }
 }

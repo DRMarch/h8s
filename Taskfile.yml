@@ -1,0 +1,26 @@
+version: '3'
+
+tasks:
+  secrets:edit:
+    desc: Decrypt, edit, re-encrypt and push terraform/secrets.env.age
+    cmds:
+      - ./scripts/secrets edit
+
+  secrets:push:
+    desc: Upload the age-encrypted terraform/secrets.env.age to Backblaze B2
+    cmds:
+      - ./scripts/secrets push
+
+  secrets:pull:
+    desc: Download the latest secrets.env.age from Backblaze B2 (fresh-machine recovery)
+    cmds:
+      - ./scripts/secrets pull
+
+  tf:
+    desc: "Run OpenTofu through the wrapper (task tf WS=02-vault-secrets ARGS='plan')"
+    dir: terraform
+    vars:
+      WS: 02-vault-secrets
+      ARGS: plan
+    cmds:
+      - ./tf -chdir={{.WS}} {{.ARGS}}

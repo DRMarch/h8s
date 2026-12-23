@@ -11,8 +11,9 @@
 #
 # `age --decrypt` prompts for the passphrase on the terminal and plaintext
 # never touches the disk. Only TF_VAR_* entries are exported, except
-# BOOTSTRAP_LONGHORN_LUKS_KEY for the 00-longhorn-crypto workspace.
-# See secrets.example.env for the file layout and setup instructions.
+# BOOTSTRAP_LONGHORN_LUKS_KEY for the 00-longhorn-crypto workspace and
+# B2_TFSTATE_* (exported as AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY for the
+# S3 state backend). See secrets.example.env for the file layout.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -89,6 +90,8 @@ fi
 
 workspace="$(basename "${workdir%/}")"
 bootstrap_longhorn_luks_key=""
+b2_tfstate_access_key_id=""
+b2_tfstate_secret_access_key=""
 
 while IFS= read -r line; do
   line="${line%$'\r'}"
@@ -103,9 +106,23 @@ while IFS= read -r line; do
     export "$key=$val"
   elif [[ "$key" == "BOOTSTRAP_LONGHORN_LUKS_KEY" ]]; then
     bootstrap_longhorn_luks_key="$val"
+  elif [[ "$key" == "B2_TFSTATE_ACCESS_KEY_ID" ]]; then
+    b2_tfstate_access_key_id="$val"
+  elif [[ "$key" == "B2_TFSTATE_SECRET_ACCESS_KEY" ]]; then
+    b2_tfstate_secret_access_key="$val"
   fi
 done <<< "$decrypted"
 unset decrypted
+
+# Backblaze B2 S3 backend credentials (used by the backend "s3" blocks).
+if [[ -z "$b2_tfstate_access_key_id" || "$b2_tfstate_access_key_id" == "CHANGEME" ||
+      -z "$b2_tfstate_secret_access_key" || "$b2_tfstate_secret_access_key" == "CHANGEME" ]]; then
+  echo "tf: B2_TFSTATE_ACCESS_KEY_ID / B2_TFSTATE_SECRET_ACCESS_KEY missing or CHANGEME in $secrets (see $example)" >&2
+  exit 1
+fi
+export AWS_ACCESS_KEY_ID="$b2_tfstate_access_key_id"
+export AWS_SECRET_ACCESS_KEY="$b2_tfstate_secret_access_key"
+unset b2_tfstate_access_key_id b2_tfstate_secret_access_key
 
 if [[ "$workspace" == "00-longhorn-crypto" ]]; then
   if [[ -z "${TF_VAR_longhorn_luks_key:-}" && -n "$bootstrap_longhorn_luks_key" ]]; then
@@ -125,4 +142,25 @@ if [[ -z "${TF_VAR_state_encryption_passphrase:-}" ]]; then
   exit 1
 fi
 
-exec tofu "$@"
+args=("$@")
+command=""
+for arg in "$@"; do
+  case "$arg" in
+    -chdir=*|-*) ;;
+    *) command="$arg"; break ;;
+  esac
+done
+if [[ "$command" == "init" ]]; then
+  has_backend_config=false
+  for arg in "$@"; do
+    if [[ "$arg" == "-backend-config" || "$arg" == -backend-config=* ]]; then
+      has_backend_config=true
+      break
+    fi
+  done
+  if [[ "$has_backend_config" == false ]]; then
+    args+=("-backend-config=$here/backend.hcl")
+  fi
+fi
+
+exec tofu "${args[@]}"

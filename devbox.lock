@@ -43,6 +43,44 @@
       "last_modified": "2026-10-16T02:15:57Z",
       "resolved": "github:NixOS/nixpkgs/f20cd90e28fe0403873f473b29e42662cd86e8c4?lastModified=1792116957&narHash=sha256-EjZqHKObBfIOeHZnMRVV87HB3pPq%2FWBkmRJWyFxmZu8%3D"
     },
+    "go-task@3.53.1": {
+      "last_modified": "2026-12-17T07:46:21Z",
+      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#go-task",
+      "source": "devbox-search",
+      "version": "3.53.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/qb21rklsjswbjsy4w3n49pi1sbqpw16f-go-task-3.53.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/qb21rklsjswbjsy4w3n49pi1sbqpw16f-go-task-3.53.1"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/glwr4zglanvrqkbc9jdw3vfzm44x5qkz-go-task-3.53.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/glwr4zglanvrqkbc9jdw3vfzm44x5qkz-go-task-3.53.1"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/cj27fdkwd2hl3jyh4pvvi9487wg8w9qy-go-task-3.53.1",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/cj27fdkwd2hl3jyh4pvvi9487wg8w9qy-go-task-3.53.1"
+        }
+      }
+    },
     "helm@0.9.0": {
       "last_modified": "2026-10-08T19:21:32Z",
       "resolved": "github:NixOS/nixpkgs/8edc0c72e3a38faf5434e40d1f19431125fe4b30#helm",
@@ -171,6 +209,59 @@
             }
           ],
           "store_path": "/nix/store/hqncxx123b5vnn30sp64pvf4iaykk9g9-opentofu-1.13.11"
+        }
+      }
+    },
+    "rclone@1.76.1": {
+      "last_modified": "2026-12-17T07:46:21Z",
+      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#rclone",
+      "source": "devbox-search",
+      "version": "1.76.1",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/ikyg19gl0zx8swxx5wm1zmaramvdgpga-rclone-1.76.1",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/awdpi7rqfq6nxhfkrr3s893x1368c7rg-rclone-1.76.1-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/ikyg19gl0zx8swxx5wm1zmaramvdgpga-rclone-1.76.1"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/4bqqi1lqljbjyfs5qbdxwmsh7ycj3lk0-rclone-1.76.1",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/hch8x4za71s0nsllxalvkjmr86jlfx89-rclone-1.76.1-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/4bqqi1lqljbjyfs5qbdxwmsh7ycj3lk0-rclone-1.76.1"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/svpr1bqmxd0fhgj2ccnl4bfzqwpsfvkc-rclone-1.76.1",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/pv1xqyzwbsygc3710b78hhw706krlp6s-rclone-1.76.1-man",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/svpr1bqmxd0fhgj2ccnl4bfzqwpsfvkc-rclone-1.76.1"
         }
       }
     }
