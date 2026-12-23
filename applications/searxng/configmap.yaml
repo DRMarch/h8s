@@ -33,13 +33,10 @@ data:
 
     server:
       port: 8080
-      limiter: true
+      limiter: false
       public_instance: true
       image_proxy: true
       method: "GET"
-
-    valkey:
-      url: "redis://searxng-dragonfly:6379/0"
 
     engines:
       - name: google

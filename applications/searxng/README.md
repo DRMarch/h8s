@@ -8,7 +8,7 @@
 |---|---|
 | **Workload** | Plain Deployment + Service (no Helm chart) |
 | **Auth** | Authelia `ExternalAuth` on all paths except `/manifest.json` and `/robots.txt` |
-| **Storage** | `emptyDir` for settings; rate-limiter ConfigMap baked in |
+| **Storage** | `emptyDir` for settings; limiter disabled (no Valkey/Redis backend) |
 | **Metrics** | Prometheus `ServiceMonitor` enabled |
 | **Image** | `docker.io/searxng/searxng` (pinned, Renovate-managed) |
 

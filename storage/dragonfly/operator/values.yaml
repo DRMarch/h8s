@@ -1,5 +1,0 @@
-# https://raw.githubusercontent.com/dragonflydb/dragonfly-operator/refs/tags/v1.9.0/charts/dragonfly-operator/values.yaml
-
-serviceMonitor:
-  enabled: true
-
