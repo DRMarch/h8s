@@ -11,7 +11,7 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - **Secrets**: HashiCorp Vault → External Secrets Operator → Kubernetes Secrets
 - **IaC / Templating**: OpenTofu 1.13.11 (`terraform/{00-longhorn-crypto,01-templates,02-vault-secrets,03-higress-api-keys}/`) — see [terraform/README.md](./terraform/README.md)
 - **Dependencies**: Renovate (ArgoCD, Helm, Kubernetes, Kustomize, Dockerfile, Devbox, Terraform managers)
-- **Tooling**: Devbox (kubectl, opentofu, helm, age)
+- **Tooling**: Devbox (kubectl, opentofu, helm, age, rclone, go-task) + `Taskfile.yml` (`task tf`, `task secrets:{edit,push,pull}`)
 
 ## Project Structure
 
@@ -21,8 +21,8 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 - `networking/{cilium,cert-manager,gateway,coredns,cloudflared,higress}/` — CNI, TLS, ingress, DNS, tunnel, LLM gateway
 - `security/{authelia,vault,external-secrets,trivy-operator}/` — SSO, secrets, secret sync, security scanning
 - `storage/{longhorn,cloudnative-pg,garage,harbor,dragonfly}/` — Persistence
-- `monitoring/{prometheus-stack,grafana}/` — Observability
-- `applications/{bytestash,endurain,excalidraw,github-release-monitor,grimmory,hello-world,memory-service,mlflow,model-watch,open-webui,searxng}/` — Workloads
+- `monitoring/{prometheus-stack,grafana,keda}/` — Observability and KEDA autoscaling
+- `applications/{bytestash,endurain,excalidraw,github-release-monitor,grimmory,hello-world,immich,memory-service,mlflow,model-watch,open-webui,searxng}/` — Workloads
 - `terraform/{00-longhorn-crypto,01-templates,02-vault-secrets,03-higress-api-keys}/` — Longhorn bootstrap secret, templating + secret generation
 
 ## Code Conventions
@@ -64,8 +64,8 @@ GitOps-managed via ArgoCD, Cilium Gateway API ingress, Vault + ESO for secrets.
 ## Security & Secrets
 
 - Vault paths follow `kubernetes-homelab/<component>/<secret>` (see [terraform/README.md](./terraform/README.md)).
-- Age-encrypted inputs live in `terraform/secrets.env.age` (gitignored; back it up with the passphrase). Keep `secrets.example.env` placeholder-only; the `tf` wrapper rejects plaintext tfvars.
-- Agents cannot decrypt the age file; humans run `../tf plan/apply` or `tofu plan/apply`. `tofu fmt` and `tofu validate` (dummy passphrase) are fine.
+- Age-encrypted inputs live in `terraform/secrets.env.age` (gitignored; backed up to B2 via `task secrets:push`, restored with `task secrets:pull`). Keep `secrets.example.env` placeholder-only; the `tf` wrapper rejects plaintext tfvars.
+- Agents cannot decrypt the age file; humans run `../tf plan/apply`, `task tf`, or `tofu plan/apply`. `tofu fmt` and `tofu validate` (dummy passphrase) are fine.
 - Rotate secrets in Vault, then restart consumers; do not edit generated K8s Secrets directly.
 - Cluster CA lives in Vault; clients must trust `cluster-root-ca.pem` (see [SETUP.md](./SETUP.md)).
 

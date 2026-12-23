@@ -18,11 +18,14 @@ This repo documents the configuration and management of my personal Kubernetes h
 
 ## Prerequisites
 
-- `Devbox`: to see how to install Devbox see [here](https://github.com/jetify-com/devbox).
-- Update the documentation and manifest templates [here](./terraform/README.md)
+- [Devbox](https://github.com/jetify-com/devbox) for `kubectl`, `opentofu`, `helm`, `age`, `rclone`, and `go-task`.
+- OpenTofu workspaces and manifest templates: see [terraform/README.md](./terraform/README.md).
 
 ## Documentation
 
 - [SETUP.md](./SETUP.md) — Cluster bootstrap (kubeadm, kube-vip, Cilium, Vault, ...).
 - [AGENTS.md](./AGENTS.md) — Conventions, security rules, and operating permissions.
 - [DEBUGGING.md](./DEBUGGING.md) — Common debugging recipes.
+- [terraform/README.md](./terraform/README.md) — OpenTofu workspaces and secrets handling.
+- Component docs live in each component directory (`applications/`, `networking/`, `storage/`, `security/`, `monitoring/`).
+- Operational notes and research live under `docs/` (currently gitignored); Longhorn restore is documented in [storage/longhorn/README.md](./storage/longhorn/README.md#restore-a-backup).
