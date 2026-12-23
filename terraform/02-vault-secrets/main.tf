@@ -147,14 +147,10 @@ resource "random_password" "grimmory_admin_password" {
   override_special = "!#%&*()-_=+[]{}<>?"
 }
 
-# Endurain application secrets. The previous setup used the
-# `kubernetes-secret-generator` annotation on the Secret manifest, but
-# that chart only generates a fixed-length random string and has no
-# per-key type awareness — it produced a 40-char random string for
-# `fernet_key` which Fernet rejects (`ValueError: Fernet key must be 32
-# url-safe base64-encoded bytes`). These resources generate the
-# correct format: 32 random bytes, base64url-encoded (= 44 chars with
-# the `=` padding, which Fernet accepts).
+# Endurain application secrets are generated here and stored in Vault, then
+# synced into Kubernetes by ESO. Fernet requires 32 url-safe base64-encoded
+# bytes (44 chars with padding); fixed-length string generators produce invalid
+# keys. The resources below generate the correct key format.
 resource "random_bytes" "endurain_fernet_key" {
   length = 32
 }
