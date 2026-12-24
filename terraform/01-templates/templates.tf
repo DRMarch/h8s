@@ -143,6 +143,13 @@ resource "local_file" "certificates_immich" {
   })
 }
 
+resource "local_file" "certificates_karakeep" {
+  filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/karakeep-homelab-local.yaml"
+  content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/karakeep-homelab-local.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 ############
 ## Cilium ##
 ############
@@ -321,6 +328,13 @@ resource "local_file" "http_route_immich" {
   })
 }
 
+resource "local_file" "http_route_karakeep" {
+  filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/karakeep.yaml"
+  content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/karakeep.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 resource "local_file" "http_route_llm" {
   filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/llm.yaml"
   content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/llm.yaml.tftpl", {
@@ -460,6 +474,11 @@ resource "local_file" "authelia_grimmory_client_secret_externalsecret" {
 resource "local_file" "authelia_immich_client_secret_externalsecret" {
   filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/immich-client-secret-externalsecret.yaml"
   content  = templatefile("${path.module}/templates/security/authelia/immich-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_karakeep_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/karakeep-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/karakeep-client-secret-externalsecret.yaml.tftpl", {})
 }
 
 resource "local_file" "argocd_dex_oidc_secret_externalsecret" {

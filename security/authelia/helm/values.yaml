@@ -170,6 +170,7 @@ secret:
     authelia-openwebui-client-secret: {}
     authelia-grimmory-client-secret: {}
     authelia-immich-client-secret: {}
+    authelia-karakeep-client-secret: {}
 
 # ---------------------------------------------------------------------------
 # Authelia configuration. Rendered into the `authelia` ConfigMap by
@@ -381,6 +382,8 @@ configMap:
           custom_claims:
             immich_role:
               attribute: 'immich_role'
+        karakeep:
+          id_token: ['email', 'email_verified', 'name', 'preferred_username']
       scopes:
         immich:
           claims:
@@ -585,6 +588,27 @@ configMap:
             - 'email'
             - 'groups'
             - 'immich'
+          grant_types:
+            - 'authorization_code'
+          response_types:
+            - 'code'
+          response_modes:
+            - 'query'
+        - client_id: 'karakeep'
+          client_secret:
+            path: /secrets/authelia-karakeep-client-secret/client-secret-hash
+          public: false
+          token_endpoint_auth_method: 'client_secret_basic'
+          authorization_policy: 'restrict-to-admins'
+          claims_policy: 'karakeep'
+          require_pkce: true
+          pkce_challenge_method: 'S256'
+          redirect_uris:
+            - 'https://keep.drmarchent.com/api/auth/callback/custom'
+          scopes:
+            - 'openid'
+            - 'profile'
+            - 'email'
           grant_types:
             - 'authorization_code'
           response_types:

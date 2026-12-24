@@ -239,6 +239,18 @@ spec:
         certificateRefs:
           - name: immich-homelab-local-tls
             namespace: immich
+    - protocol: HTTPS
+      name: home-lan-keep
+      hostname: keep.drmarchent.com
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: karakeep-homelab-local-tls
+            namespace: karakeep
     - protocol: HTTP
       name: http-redirect
       port: 80

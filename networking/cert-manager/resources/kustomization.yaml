@@ -24,3 +24,4 @@ resources:
   - ./certificates/chat-homelab-local.yaml
   - ./certificates/memory-service-homelab-local.yaml
   - ./certificates/immich-homelab-local.yaml
+  - ./certificates/karakeep-homelab-local.yaml

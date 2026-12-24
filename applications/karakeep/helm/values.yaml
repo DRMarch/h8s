@@ -1,0 +1,297 @@
+# https://github.com/karakeep-app/helm-charts (chart karakeep 0.36.0)
+applicationHost: keep.drmarchent.com
+
+secrets:
+  karakeep:
+    enabled: false
+  meilesearch:
+    enabled: false
+
+ingress:
+  karakeep:
+    enabled: false
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+
+controllers:
+  karakeep:
+    type: deployment
+    replicas: 1
+    strategy: Recreate
+    pod:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    initContainers:
+      fix-run-ownership:
+        image:
+          repository: ghcr.io/karakeep-app/karakeep
+          tag: "0.36.0"
+          pullPolicy: IfNotPresent
+        command:
+          - /usr/bin/chown
+        args:
+          - "1000:1000"
+          - /run
+          - /tmp
+        securityContext:
+          runAsUser: 0
+          runAsGroup: 0
+          runAsNonRoot: false
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+            add:
+              - CHOWN
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+    containers:
+      karakeep:
+        image:
+          repository: ghcr.io/karakeep-app/karakeep
+          tag: "0.36.0"
+          pullPolicy: IfNotPresent
+        env:
+          TZ: Europe/London
+          HOME: /tmp
+          NODE_OPTIONS: "--max-old-space-size=768"
+          LOG_LEVEL: info
+          DATA_DIR: /data
+          MEILI_ADDR: http://karakeep-meilisearch:7700
+          BROWSER_WEB_URL: http://karakeep-chrome:9222
+          NEXTAUTH_URL: https://keep.drmarchent.com
+          AUTH_TRUSTED_ORIGINS: ""
+          DISABLE_PASSWORD_AUTH: "true"
+          # Set false for first OIDC login, then true after admin exists.
+          DISABLE_SIGNUPS: "false"
+          OAUTH_AUTO_REDIRECT: "true"
+          OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING: "false"
+          OAUTH_PROVIDER_NAME: Authelia
+          OAUTH_WELLKNOWN_URL: https://auth.drmarchent.com/.well-known/openid-configuration
+          OAUTH_SCOPE: "openid profile email"
+          OAUTH_CLIENT_ID: karakeep
+          OAUTH_TOKEN_ENDPOINT_AUTH_METHOD: client_secret_basic
+          OAUTH_CLIENT_SECRET:
+            valueFrom:
+              secretKeyRef:
+                name: karakeep-oidc
+                key: client-secret
+          OPENAI_BASE_URL: https://llm.drmarchent.com/v1
+          OPENAI_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: karakeep-higress-api-key
+                key: api-key
+          INFERENCE_TEXT_MODEL: go/deepseek-v4.1-flash
+          INFERENCE_IMAGE_MODEL: go/deepseek-v4.1-flash
+          INFERENCE_OUTPUT_SCHEMA: structured
+          INFERENCE_MAX_OUTPUT_TOKENS: "16384"
+          OPENAI_REASONING_EFFORT: low
+          OPENAI_IMAGE_REASONING_EFFORT: low
+          OPENAI_TIMEOUT_SEC: "120"
+          INFERENCE_JOB_TIMEOUT_SEC: "120"
+          INFERENCE_ENABLE_AUTO_TAGGING: "true"
+          INFERENCE_ENABLE_AUTO_SUMMARIZATION: "false"
+          EMBEDDING_TEXT_MODEL: go/qwen3-embedding-8b
+          EMBEDDING_DIMENSIONS: "4096"
+          EMBEDDING_ENABLE_AUTO_INDEXING: "true"
+          SEMANTIC_SEARCH_ENABLED: "true"
+          RATE_LIMITING_ENABLED: "true"
+          ALLOW_SIGNIN_PAGE_INDEXING: "false"
+          DISABLE_NEW_RELEASE_CHECK: "true"
+          CRAWLER_VIDEO_DOWNLOAD: "false"
+          CRAWLER_VIDEO_DOWNLOAD_ON_DEMAND: "false"
+          CRAWLER_FULL_PAGE_ARCHIVE: "false"
+          CRAWLER_STORE_PDF: "false"
+          CRAWLER_FULL_PAGE_SCREENSHOT: "false"
+          MAX_ASSET_SIZE_MB: "50"
+          CRAWLER_IP_VALIDATION_DNS_RESOLVER_TIMEOUT_SEC: "2"
+          CRAWLER_SCREENSHOT_TIMEOUT_SEC: "30"
+          OCR_LANGS: eng
+          OCR_USE_LLM: "true"
+        envFrom:
+          - secretRef:
+              name: karakeep-secrets
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: 3000
+              periodSeconds: 5
+              failureThreshold: 30
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: 3000
+              initialDelaySeconds: 10
+              periodSeconds: 30
+              timeoutSeconds: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: 3000
+              initialDelaySeconds: 10
+              periodSeconds: 10
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 3Gi
+    statefulset:
+      volumeClaimTemplates: []
+
+  chrome:
+    replicas: 1
+    pod:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    containers:
+      chrome:
+        image:
+          repository: ghcr.io/karakeep-app/karakeep-chrome
+          tag: "159.0.8154.112-r1"
+          pullPolicy: IfNotPresent
+        args:
+          - --disable-gpu
+          - --disable-dev-shm-usage
+          - --hide-scrollbars
+          - --disable-blink-features=AutomationControlled
+          - --window-size=1440,900
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 65534
+          runAsGroup: 65534
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        probes:
+          liveness:
+            enabled: true
+            spec:
+              httpGet:
+                path: /json/version
+                port: 9222
+          readiness:
+            enabled: true
+            spec:
+              httpGet:
+                path: /json/version
+                port: 9222
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: "250m"
+            memory: 1Gi
+
+persistence:
+  data:
+    enabled: true
+    type: persistentVolumeClaim
+    existingClaim: karakeep-data
+    advancedMounts:
+      karakeep:
+        karakeep:
+          - path: /data
+  run:
+    enabled: true
+    type: emptyDir
+    advancedMounts:
+      karakeep:
+        karakeep:
+          - path: /run
+        fix-run-ownership:
+          - path: /run
+  tmp:
+    enabled: true
+    type: emptyDir
+    advancedMounts:
+      karakeep:
+        karakeep:
+          - path: /tmp
+        fix-run-ownership:
+          - path: /tmp
+  chrome-tmp:
+    enabled: true
+    type: emptyDir
+    advancedMounts:
+      chrome:
+        chrome:
+          - path: /tmp
+
+meilisearch:
+  image:
+    repository: getmeili/meilisearch
+    tag: v1.55.0
+    pullPolicy: IfNotPresent
+  auth:
+    existingMasterKeySecret: karakeep-meilisearch
+  environment:
+    MEILI_ENV: production
+    MEILI_NO_ANALYTICS: "true"
+    MEILI_UPGRADE_DB: "true"
+    MEILI_MAX_INDEXING_MEMORY: 256Mb
+  persistence:
+    enabled: true
+    existingClaim: karakeep-meilisearch
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    capabilities:
+      drop:
+        - ALL
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi

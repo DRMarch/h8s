@@ -20,6 +20,10 @@ spec:
             credential: "Bearer ${secret.higress-system/higress-api-keys.domain-admin}"
           - name: domain-admin
             credential: ${secret.higress-system/higress-api-keys.domain-admin}
+          - name: karakeep-bearer
+            credential: "Bearer ${secret.higress-system/higress-api-keys.karakeep}"
+          - name: karakeep
+            credential: ${secret.higress-system/higress-api-keys.karakeep}
           - name: opencode-bearer
             credential: "Bearer ${secret.higress-system/higress-api-keys.opencode}"
           - name: opencode

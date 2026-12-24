@@ -22,6 +22,7 @@ resources:
   - ./http-routes/memory-service.yaml
   - ./http-routes/github-release-monitor.yaml
   - ./http-routes/immich.yaml
+  - ./http-routes/karakeep.yaml
   - ./http-routes/http-to-https-redirect.yaml
   - ./reference-grants/lan-gateway-argocd-tls.yaml
   - ./reference-grants/lan-gateway-wildcard-tls.yaml
@@ -49,6 +50,7 @@ resources:
   - ./reference-grants/lan-gateway-github-release-monitor-tls.yaml
   - ./reference-grants/github-release-monitor-external-auth-authelia.yaml
   - ./reference-grants/lan-gateway-immich-tls.yaml
+  - ./reference-grants/lan-gateway-karakeep-tls.yaml
 patches:
   - target:
       kind: ReferenceGrant

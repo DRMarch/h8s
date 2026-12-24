@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: karakeep
+resources:
+  - ./karakeep-pvcs.yaml
+  - ./karakeep-secrets-externalsecret.yaml
+  - ./karakeep-meilisearch-externalsecret.yaml
+  - ./karakeep-oidc-externalsecret.yaml
+  - ./karakeep-higress-api-key-externalsecret.yaml
+  - ./ciliumnetworkpolicy.yaml

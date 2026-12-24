@@ -20,6 +20,12 @@ spec:
       config:
         reroute: false
         reqRules:
+          # Fallback session id from the key-auth consumer name; explicit
+          # session headers overwrite it below.
+          - operate: map
+            headers:
+              - fromKey: x-mse-consumer
+                toKey: x-opencode-session
           - operate: map
             headers:
               - fromKey: x-session-affinity
