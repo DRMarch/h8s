@@ -23,7 +23,7 @@ spec:
               - "^big-pickle$"
               - "free$"
           - name: opencode-go
-            modelsUrl: https://opencode.ai/zen/go/v1/models
+            modelsUrl: https://opencode.ai/inference/go/openai/v1/models
             prefix: "go/"
             serviceName: opencode-go
           - name: openrouter

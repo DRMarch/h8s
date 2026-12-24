@@ -10,7 +10,7 @@ LAN client
   -> transformer (maps session header -> `x-opencode-session` for OpenCode backends)
   -> provider HTTPRoute (exact header match `x-higress-llm-provider`)
        -> McpBridge DNS registry (`opencode-{go,zen}.dns` / `openrouter.dns`)
-  -> Higress AI Proxy (rewrites to `https://opencode.ai/zen/{go,}v1` / `https://openrouter.ai/api/v1`)
+  -> Higress AI Proxy (rewrites to `https://opencode.ai/inference/go/openai/v1`, `https://opencode.ai/zen/v1` / `https://openrouter.ai/api/v1`)
   -> OpenCode Go (`https://opencode.ai`) / OpenRouter (`https://openrouter.ai`)
 ```
 

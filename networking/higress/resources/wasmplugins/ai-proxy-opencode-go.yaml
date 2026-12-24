@@ -18,7 +18,7 @@ spec:
         providers:
           - id: opencode-go
             type: openai
-            openaiCustomUrl: https://opencode.ai/zen/go/v1
+            openaiCustomUrl: https://opencode.ai/inference/go/openai/v1
             apiTokens:
               - ${secret.higress-system/higress-opencode-go.api-token-1}
             modelMapping:
