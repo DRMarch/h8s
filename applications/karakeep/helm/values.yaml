@@ -262,7 +262,7 @@ persistence:
 meilisearch:
   image:
     repository: getmeili/meilisearch
-    tag: v1.55.0
+    tag: v1.60.2
     pullPolicy: IfNotPresent
   auth:
     existingMasterKeySecret: karakeep-meilisearch
