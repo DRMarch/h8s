@@ -138,8 +138,6 @@ Variables are in [`02-vault-secrets/variables.tf`](./02-vault-secrets/variables.
 | `github_pat_token` | `""` | Renovate GitHub PAT |
 | `discord_webhook_url` | `""` | Alertmanager Discord webhook |
 | `model_watch_webhook_url` | `""` | model-watch Discord webhook |
-| `github_release_monitor_github_token` | `""` | github-release-monitor GitHub PAT |
-| `github_release_monitor_discord_webhook_url` | `""` | github-release-monitor Discord webhook |
 | `opencode_go_api_keys` | `[]` | OpenCode Go API keys |
 | `openrouter_api_key` | `""` | OpenRouter API key |
 | `longhorn_b2_access_key_id` | `""` | B2 application key ID for Longhorn + Vault backups |
@@ -245,8 +243,6 @@ Read keys with `../tf output -json api_keys`. Each key is stored at `kubernetes-
 | `kubernetes-homelab/renovate/github` | `token` | Renovate |
 | `kubernetes-homelab/alertmanager/discord-webhook` | `url` | Alertmanager |
 | `kubernetes-homelab/model-watch/webhook-url` | `url` | model-watch |
-| `kubernetes-homelab/github-release-monitor/config` | `better-auth-secret`, `auth-setup-token`, `github-token` | github-release-monitor |
-| `kubernetes-homelab/github-release-monitor/discord-webhook` | `url` | github-release-monitor |
 | `kubernetes-homelab/higress/opencode-go` | `api-token-1..N` | Higress OpenCode Go |
 | `kubernetes-homelab/higress/openrouter` | `api-key` | Higress OpenRouter |
 | `kubernetes-homelab/higress/api-keys/karakeep` | `api-key` | Karakeep AI calls via Higress key-auth |

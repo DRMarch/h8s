@@ -20,7 +20,6 @@ resources:
   - ./http-routes/renovate.yaml
   - ./http-routes/searxng.yaml
   - ./http-routes/memory-service.yaml
-  - ./http-routes/github-release-monitor.yaml
   - ./http-routes/immich.yaml
   - ./http-routes/karakeep.yaml
   - ./http-routes/http-to-https-redirect.yaml
@@ -47,8 +46,6 @@ resources:
   - ./reference-grants/searxng-external-auth-authelia.yaml
   - ./reference-grants/lan-gateway-memory-service-tls.yaml
   - ./reference-grants/memory-service-external-auth-authelia.yaml
-  - ./reference-grants/lan-gateway-github-release-monitor-tls.yaml
-  - ./reference-grants/github-release-monitor-external-auth-authelia.yaml
   - ./reference-grants/lan-gateway-immich-tls.yaml
   - ./reference-grants/lan-gateway-karakeep-tls.yaml
 patches:

@@ -95,7 +95,7 @@ This is the manual restore procedure used for a full cluster rebuild or a single
 8. Resume ArgoCD syncs for the applications, verify their data, and confirm each restored PVC has both backup labels so it rejoins the `encrypted-backup` group. Verify the next `daily-backup` run succeeds.
 9. Vault can be restored via its Longhorn volume and unsealed with 3 of the 5 original unseal keys. The independent age-encrypted Raft snapshot path is documented in [security/vault/README.md](../../security/vault/README.md#raft-backups).
 
-Volumes outside the backup scope (Harbor, Garage, monitoring, CoreDNS blocklist, model-watch, github-release-monitor, Immich server cache) are intentionally not restored from B2; GitOps recreates them fresh and encrypted.
+Volumes outside the backup scope (Harbor, Garage, monitoring, CoreDNS blocklist, model-watch, Immich server cache) are intentionally not restored from B2; GitOps recreates them fresh and encrypted.
 
 ## Inspecting a PVC
 
