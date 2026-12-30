@@ -174,31 +174,41 @@
         }
       }
     },
-    "opentofu@1.13.13": {
-      "last_modified": "2026-12-24T13:03:40Z",
-      "resolved": "github:NixOS/nixpkgs/c6886d43ba48ee635b6fdd0959ce725b4d72efd2#opentofu",
+    "opentofu@1.13.14": {
+      "last_modified": "2026-12-29T14:48:51Z",
+      "resolved": "github:NixOS/nixpkgs/6c59ec34264d197018d9025e28ee7dbfca99c74b#opentofu",
       "source": "devbox-search",
-      "version": "1.13.13",
+      "version": "1.13.14",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/b6ml9jlk22bm6xa57sjfqyr6hqnyzg8l-opentofu-1.13.13",
+              "path": "/nix/store/02bjch45wzdn7w6cidlifpc3sz708w15-opentofu-1.13.14",
               "default": true
             }
           ],
-          "store_path": "/nix/store/b6ml9jlk22bm6xa57sjfqyr6hqnyzg8l-opentofu-1.13.13"
+          "store_path": "/nix/store/02bjch45wzdn7w6cidlifpc3sz708w15-opentofu-1.13.14"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/pvbkfca99pv8fhm3pg7fz4p47m2vcl5q-opentofu-1.13.13",
+              "path": "/nix/store/6119jgg0xzhr4i8mlaflglwg25f2kjz4-opentofu-1.13.14",
               "default": true
             }
           ],
-          "store_path": "/nix/store/pvbkfca99pv8fhm3pg7fz4p47m2vcl5q-opentofu-1.13.13"
+          "store_path": "/nix/store/6119jgg0xzhr4i8mlaflglwg25f2kjz4-opentofu-1.13.14"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/1x1vq36l7wnmm7lg6wn46y0nzbk3r3xb-opentofu-1.13.14",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/1x1vq36l7wnmm7lg6wn46y0nzbk3r3xb-opentofu-1.13.14"
         }
       }
     },
