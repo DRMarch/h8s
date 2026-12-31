@@ -7,7 +7,7 @@ Helm release and handles all future upgrades.
 ## Initial Bootstrap (one-time)
 
 ```bash
-export ARGOCD_HELM_VER=10.20.14
+export ARGOCD_HELM_VER=10.21.2
 
 helm repo add argo https://argoproj.github.io/argo-helm && helm repo update
 
