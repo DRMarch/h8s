@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://helm.openwebui.com
       chart: open-webui
-      targetRevision: 19.3.0
+      targetRevision: 20.2.0
       helm:
         releaseName: open-webui
         valueFiles:
