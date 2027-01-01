@@ -8,6 +8,9 @@ spec:
     - name: lan-gateway
       namespace: default
       sectionName: home-lan-jellyfin
+    - name: cloudflare-gateway
+      namespace: cloudflare
+      sectionName: home-lan
   hostnames:
     - media.drmarchent.com
   rules:
