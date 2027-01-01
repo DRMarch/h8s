@@ -1,0 +1,86 @@
+# Chart defaults: https://github.com/jellyfin/jellyfin-helm/blob/master/charts/jellyfin/values.yaml
+replicaCount: 1
+revisionHistoryLimit: 3
+
+image:
+  repository: docker.io/jellyfin/jellyfin
+  tag: "12.4"
+  pullPolicy: IfNotPresent
+
+deploymentStrategy:
+  type: Recreate
+
+serviceAccount:
+  create: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 3Gi
+
+service:
+  type: ClusterIP
+  port: 8096
+
+jellyfin:
+  enableDLNA: false
+  env:
+    - name: TZ
+      value: Europe/London
+    - name: HOME
+      value: /tmp
+    - name: JELLYFIN_PublishedServerUrl
+      value: https://media.drmarchent.com
+
+persistence:
+  config:
+    enabled: true
+    type: pvc
+    existingClaim: jellyfin-config
+    readOnly: false
+  media:
+    enabled: false
+  cache:
+    enabled: false
+
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: shm
+    emptyDir:
+      medium: Memory
+      sizeLimit: 1Gi
+  - name: jellyfin-oidc
+    secret:
+      secretName: jellyfin-oidc
+
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: shm
+    mountPath: /dev/shm
+  - name: jellyfin-oidc
+    mountPath: /run/secrets/jellyfin-oidc
+    readOnly: true
+
+metrics:
+  enabled: false

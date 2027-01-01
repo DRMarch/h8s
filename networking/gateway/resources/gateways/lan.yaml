@@ -239,6 +239,18 @@ spec:
         certificateRefs:
           - name: karakeep-homelab-local-tls
             namespace: karakeep
+    - protocol: HTTPS
+      name: home-lan-jellyfin
+      hostname: media.drmarchent.com
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: jellyfin-homelab-local-tls
+            namespace: jellyfin
     - protocol: HTTP
       name: http-redirect
       port: 80

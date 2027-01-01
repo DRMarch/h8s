@@ -143,6 +143,13 @@ resource "local_file" "certificates_karakeep" {
   })
 }
 
+resource "local_file" "certificates_jellyfin" {
+  filename = "${path.module}/${local.project_root}/networking/cert-manager/resources/certificates/jellyfin-homelab-local.yaml"
+  content = templatefile("${path.module}/templates/networking/cert-manager/resources/certificates/jellyfin-homelab-local.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 ############
 ## Cilium ##
 ############
@@ -321,6 +328,13 @@ resource "local_file" "http_route_karakeep" {
   })
 }
 
+resource "local_file" "http_route_jellyfin" {
+  filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/jellyfin.yaml"
+  content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/jellyfin.yaml.tftpl", {
+    kubernetes_domain = var.kubernetes_domain
+  })
+}
+
 resource "local_file" "http_route_llm" {
   filename = "${path.module}/${local.project_root}/networking/gateway/resources/http-routes/llm.yaml"
   content = templatefile("${path.module}/templates/networking/gateway/resources/http-routes/llm.yaml.tftpl", {
@@ -465,6 +479,11 @@ resource "local_file" "authelia_immich_client_secret_externalsecret" {
 resource "local_file" "authelia_karakeep_client_secret_externalsecret" {
   filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/karakeep-client-secret-externalsecret.yaml"
   content  = templatefile("${path.module}/templates/security/authelia/karakeep-client-secret-externalsecret.yaml.tftpl", {})
+}
+
+resource "local_file" "authelia_jellyfin_client_secret_externalsecret" {
+  filename = "${path.module}/${local.project_root}/security/authelia/helm/resources/jellyfin-client-secret-externalsecret.yaml"
+  content  = templatefile("${path.module}/templates/security/authelia/jellyfin-client-secret-externalsecret.yaml.tftpl", {})
 }
 
 resource "local_file" "argocd_dex_oidc_secret_externalsecret" {

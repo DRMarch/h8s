@@ -22,6 +22,7 @@ resources:
   - ./http-routes/memory-service.yaml
   - ./http-routes/immich.yaml
   - ./http-routes/karakeep.yaml
+  - ./http-routes/jellyfin.yaml
   - ./http-routes/http-to-https-redirect.yaml
   - ./reference-grants/lan-gateway-argocd-tls.yaml
   - ./reference-grants/lan-gateway-wildcard-tls.yaml
@@ -48,6 +49,7 @@ resources:
   - ./reference-grants/memory-service-external-auth-authelia.yaml
   - ./reference-grants/lan-gateway-immich-tls.yaml
   - ./reference-grants/lan-gateway-karakeep-tls.yaml
+  - ./reference-grants/lan-gateway-jellyfin-tls.yaml
 patches:
   - target:
       kind: ReferenceGrant
