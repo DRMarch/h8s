@@ -60,7 +60,10 @@ persistence:
   media:
     enabled: false
   cache:
-    enabled: false
+    enabled: true
+    type: pvc
+    existingClaim: jellyfin-cache
+    readOnly: false
 
 volumes:
   - name: tmp
@@ -72,6 +75,9 @@ volumes:
   - name: jellyfin-oidc
     secret:
       secretName: jellyfin-oidc
+  - name: recordings
+    persistentVolumeClaim:
+      claimName: jellyfin-recordings
 
 volumeMounts:
   - name: tmp
@@ -81,6 +87,8 @@ volumeMounts:
   - name: jellyfin-oidc
     mountPath: /run/secrets/jellyfin-oidc
     readOnly: true
+  - name: recordings
+    mountPath: /config/data/livetv/recordings
 
 metrics:
   enabled: false
